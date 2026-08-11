@@ -1,0 +1,1770 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1, viewport-fit=cover">
+<title>STARK OS — Centro de control personal</title>
+<meta name="theme-color" content="#5C1620">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600;9..144,700&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+/* ============================================================
+   STARK OS — Design tokens
+   Habano + Vinotinto. Premium, sobrio, mobile-first.
+   ============================================================ */
+:root{
+  --cream:#F5EEE2;
+  --cream-2:#EFE4D2;
+  --habano-100:#E7D6BB;
+  --habano-300:#CBA76F;
+  --habano-500:#A9793F;
+  --habano-700:#7A5230;
+  --habano-900:#4C3420;
+  --vino-300:#8C2C3B;
+  --vino-500:#6E1E2B;
+  --vino-700:#4E1420;
+  --ink:#2B211A;
+  --ink-soft:#6B5B4C;
+  --line: rgba(75,52,32,.14);
+  --surface:#FFFDF9;
+  --surface-2:#FBF4E8;
+  --success:#4C7A52;
+  --success-bg:#E4EEE2;
+  --warning:#A9772A;
+  --warning-bg:#F5E9CF;
+  --danger:#A13A3A;
+  --danger-bg:#F5E0DE;
+  --neutral:#8A8078;
+  --radius-s:10px;
+  --radius-m:16px;
+  --radius-l:22px;
+  --shadow-s: 0 1px 2px rgba(43,33,26,.06), 0 1px 1px rgba(43,33,26,.05);
+  --shadow-m: 0 8px 24px rgba(43,33,26,.10);
+  --shadow-l: 0 16px 40px rgba(43,33,26,.16);
+  --font-display:'Fraunces', Georgia, serif;
+  --font-body:'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+  --safe-bottom: env(safe-area-inset-bottom, 0px);
+  --safe-top: env(safe-area-inset-top, 0px);
+  color-scheme: light;
+}
+:root[data-theme="dark"]{
+  --cream:#1C1611;
+  --cream-2:#221B15;
+  --habano-100:#3A2E22;
+  --habano-300:#8A6B45;
+  --habano-500:#C29A5E;
+  --habano-700:#D9BA8C;
+  --habano-900:#EFE1CB;
+  --vino-300:#B3475A;
+  --vino-500:#C85C6E;
+  --vino-700:#E58E9A;
+  --ink:#F1E7D9;
+  --ink-soft:#B8A896;
+  --line: rgba(217,186,140,.14);
+  --surface:#241D17;
+  --surface-2:#2B2219;
+  --success:#7BB07F;
+  --success-bg:#233026;
+  --warning:#D9AE5E;
+  --warning-bg:#332818;
+  --danger:#DB8080;
+  --danger-bg:#332020;
+  --neutral:#8A8078;
+  --shadow-s: 0 1px 2px rgba(0,0,0,.3);
+  --shadow-m: 0 8px 24px rgba(0,0,0,.35);
+  --shadow-l: 0 16px 40px rgba(0,0,0,.5);
+  color-scheme: dark;
+}
+*{box-sizing:border-box;}
+html,body{margin:0;padding:0;}
+body{
+  background:var(--cream);
+  color:var(--ink);
+  font-family:var(--font-body);
+  -webkit-font-smoothing:antialiased;
+  overscroll-behavior-y:none;
+  transition:background .25s ease,color .25s ease;
+}
+h1,h2,h3,h4{font-family:var(--font-display);font-weight:600;margin:0;color:var(--ink);}
+p{margin:0;}
+button{font-family:inherit;}
+::selection{background:var(--vino-300);color:#fff;}
+a{color:inherit;}
+
+#app{max-width:560px;margin:0 auto;min-height:100vh;position:relative;background:var(--cream);}
+
+/* ---------- Topbar ---------- */
+#topbar{
+  position:sticky;top:0;z-index:20;
+  padding:calc(18px + var(--safe-top)) 20px 14px;
+  background:linear-gradient(180deg, var(--cream) 70%, transparent);
+  backdrop-filter:blur(6px);
+  display:flex;align-items:flex-start;justify-content:space-between;gap:12px;
+}
+#topbar .greet-eyebrow{font-size:12.5px;letter-spacing:.06em;text-transform:uppercase;color:var(--vino-500);font-weight:700;}
+#topbar h1{font-size:23px;line-height:1.15;margin-top:2px;}
+#topbar .date{color:var(--ink-soft);font-size:13px;margin-top:3px;}
+.topbar-actions{display:flex;gap:8px;flex-shrink:0;margin-top:2px;}
+.icon-btn{
+  width:38px;height:38px;border-radius:50%;border:1px solid var(--line);
+  background:var(--surface);display:flex;align-items:center;justify-content:center;
+  font-size:16px;cursor:pointer;color:var(--ink);box-shadow:var(--shadow-s);
+}
+.icon-btn:active{transform:scale(.94);}
+
+/* ---------- Main / views ---------- */
+#view{padding:0 16px calc(120px + var(--safe-bottom));min-height:60vh;}
+.view-title{padding:6px 4px 14px;}
+.view-title h2{font-size:21px;}
+.view-title p{color:var(--ink-soft);font-size:13px;margin-top:2px;}
+
+/* ---------- Cards ---------- */
+.card{
+  background:var(--surface);border:1px solid var(--line);border-radius:var(--radius-m);
+  padding:16px;box-shadow:var(--shadow-s);margin-bottom:12px;
+}
+.card-tight{padding:12px 14px;}
+.section-label{
+  font-size:11.5px;text-transform:uppercase;letter-spacing:.08em;font-weight:700;
+  color:var(--habano-700);margin:22px 4px 10px;display:flex;align-items:center;justify-content:space-between;
+}
+:root[data-theme="dark"] .section-label{color:var(--habano-700);}
+.section-label .see-all{font-size:11.5px;text-transform:none;letter-spacing:0;color:var(--vino-500);font-weight:600;cursor:pointer;}
+
+/* ---------- Dashboard hero ---------- */
+.hero-progress{
+  background:linear-gradient(155deg, var(--vino-500), var(--vino-700));
+  color:#fff;border-radius:var(--radius-l);padding:22px 20px;box-shadow:var(--shadow-m);
+  position:relative;overflow:hidden;margin-bottom:14px;
+}
+.hero-progress::after{
+  content:"";position:absolute;right:-40px;top:-40px;width:160px;height:160px;border-radius:50%;
+  background:radial-gradient(circle, rgba(255,255,255,.12), transparent 70%);
+}
+.hero-top{display:flex;justify-content:space-between;align-items:flex-start;}
+.hero-pct{font-family:var(--font-display);font-size:44px;font-weight:700;line-height:1;}
+.hero-label{font-size:12.5px;opacity:.85;text-transform:uppercase;letter-spacing:.07em;margin-top:6px;}
+.hero-streak{text-align:right;font-size:13px;}
+.hero-streak .flame{font-size:20px;}
+.hero-bars{display:flex;gap:6px;margin-top:18px;}
+.hero-bar{flex:1;}
+.hero-bar-track{height:6px;border-radius:6px;background:rgba(255,255,255,.22);overflow:hidden;}
+.hero-bar-fill{height:100%;background:#fff;border-radius:6px;}
+.hero-bar-label{font-size:10px;margin-top:5px;opacity:.8;text-align:center;}
+
+/* ---------- Level card ---------- */
+.level-card{display:flex;align-items:center;gap:14px;}
+.level-badge{
+  width:52px;height:52px;border-radius:50%;flex-shrink:0;
+  background:conic-gradient(var(--vino-500) calc(var(--xp-pct,50)*1%), var(--habano-100) 0);
+  display:flex;align-items:center;justify-content:center;
+}
+.level-badge-inner{
+  width:42px;height:42px;border-radius:50%;background:var(--surface);
+  display:flex;align-items:center;justify-content:center;font-family:var(--font-display);font-weight:700;font-size:15px;
+}
+.level-info{flex:1;}
+.level-info .lvl-title{font-size:15px;font-weight:700;font-family:var(--font-display);}
+.level-info .lvl-xp{font-size:12px;color:var(--ink-soft);margin-top:2px;}
+.xp-track{height:6px;border-radius:6px;background:var(--habano-100);margin-top:8px;overflow:hidden;}
+.xp-fill{height:100%;background:var(--vino-500);border-radius:6px;transition:width .4s ease;}
+
+/* ---------- Stat grid ---------- */
+.stat-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;}
+.stat-tile{
+  background:var(--surface);border:1px solid var(--line);border-radius:var(--radius-m);
+  padding:12px 10px;text-align:center;box-shadow:var(--shadow-s);
+}
+.stat-tile .val{font-family:var(--font-display);font-size:19px;font-weight:600;}
+.stat-tile .lbl{font-size:10.5px;color:var(--ink-soft);margin-top:3px;text-transform:uppercase;letter-spacing:.04em;}
+
+/* ---------- Insight banner ---------- */
+.insight{
+  display:flex;gap:10px;align-items:flex-start;padding:12px 14px;border-radius:var(--radius-m);
+  background:var(--habano-100);border:1px solid var(--line);margin-bottom:10px;font-size:13.5px;
+}
+.insight.warn{background:var(--warning-bg);}
+.insight.good{background:var(--success-bg);}
+.insight .em{font-size:17px;line-height:1;}
+
+/* ---------- List rows ---------- */
+.row{
+  display:flex;align-items:center;gap:12px;padding:12px 4px;border-bottom:1px solid var(--line);
+}
+.row:last-child{border-bottom:none;}
+.row-check{
+  width:24px;height:24px;border-radius:50%;border:2px solid var(--habano-300);flex-shrink:0;
+  display:flex;align-items:center;justify-content:center;cursor:pointer;background:transparent;color:transparent;font-size:13px;
+}
+.row-check.done{background:var(--success);border-color:var(--success);color:#fff;}
+.row-body{flex:1;min-width:0;}
+.row-title{font-size:14.5px;font-weight:600;}
+.row-title.done{text-decoration:line-through;color:var(--ink-soft);}
+.row-sub{font-size:12px;color:var(--ink-soft);margin-top:2px;display:flex;gap:6px;align-items:center;flex-wrap:wrap;}
+.tag{
+  font-size:10.5px;font-weight:600;padding:2px 8px;border-radius:20px;background:var(--habano-100);color:var(--habano-700);
+  white-space:nowrap;
+}
+.tag.prio-alta{background:var(--danger-bg);color:var(--danger);}
+.tag.prio-media{background:var(--warning-bg);color:var(--warning);}
+.tag.prio-baja{background:var(--success-bg);color:var(--success);}
+.row-emoji{font-size:20px;width:34px;height:34px;border-radius:10px;background:var(--habano-100);display:flex;align-items:center;justify-content:center;flex-shrink:0;}
+.row-arrow{color:var(--ink-soft);font-size:13px;}
+
+.empty-state{text-align:center;padding:34px 14px;color:var(--ink-soft);}
+.empty-state .em{font-size:30px;margin-bottom:8px;}
+.empty-state p{font-size:13.5px;}
+
+/* ---------- Buttons ---------- */
+.btn{
+  border:none;border-radius:var(--radius-s);padding:11px 18px;font-weight:700;font-size:14px;cursor:pointer;
+  display:inline-flex;align-items:center;justify-content:center;gap:6px;
+}
+.btn-primary{background:var(--vino-500);color:#fff;box-shadow:var(--shadow-s);}
+.btn-primary:active{transform:scale(.97);}
+.btn-secondary{background:var(--habano-100);color:var(--habano-700);}
+.btn-ghost{background:transparent;color:var(--vino-500);}
+.btn-block{width:100%;}
+.btn-sm{padding:7px 12px;font-size:12.5px;border-radius:8px;}
+.btn-danger{background:var(--danger-bg);color:var(--danger);}
+
+/* ---------- Segmented control ---------- */
+.segmented{display:flex;background:var(--habano-100);border-radius:12px;padding:3px;gap:2px;margin-bottom:14px;}
+.segmented button{
+  flex:1;border:none;background:transparent;padding:8px 6px;border-radius:9px;font-size:12.5px;font-weight:700;
+  color:var(--habano-700);cursor:pointer;
+}
+.segmented button.active{background:var(--surface);color:var(--vino-500);box-shadow:var(--shadow-s);}
+
+/* ---------- Chips (filters) ---------- */
+.chip-row{display:flex;gap:8px;overflow-x:auto;padding-bottom:4px;margin-bottom:12px;scrollbar-width:none;}
+.chip-row::-webkit-scrollbar{display:none;}
+.chip{
+  flex-shrink:0;padding:7px 14px;border-radius:20px;border:1px solid var(--line);background:var(--surface);
+  font-size:12.5px;font-weight:600;color:var(--ink-soft);cursor:pointer;white-space:nowrap;
+}
+.chip.active{background:var(--vino-500);border-color:var(--vino-500);color:#fff;}
+
+/* ---------- Kanban ---------- */
+.kanban{display:flex;gap:10px;overflow-x:auto;margin:0 -16px;padding:0 16px 8px;scrollbar-width:none;}
+.kanban::-webkit-scrollbar{display:none;}
+.kanban-col{flex:0 0 78%;background:var(--surface-2);border-radius:var(--radius-m);padding:12px;border:1px solid var(--line);}
+.kanban-col h4{font-size:12.5px;text-transform:uppercase;letter-spacing:.05em;color:var(--habano-700);margin-bottom:10px;}
+.kcard{background:var(--surface);border-radius:10px;padding:10px 12px;margin-bottom:8px;font-size:13px;box-shadow:var(--shadow-s);border:1px solid var(--line);}
+.kcard .row-sub{margin-top:6px;}
+
+/* ---------- Bottom nav ---------- */
+#bottomnav{
+  position:fixed;left:0;right:0;bottom:0;max-width:560px;margin:0 auto;z-index:30;
+  background:var(--surface);border-top:1px solid var(--line);
+  display:flex;align-items:center;justify-content:space-around;
+  padding:8px 6px calc(8px + var(--safe-bottom));
+  box-shadow:0 -6px 20px rgba(43,33,26,.06);
+}
+.nav-btn{
+  background:none;border:none;display:flex;flex-direction:column;align-items:center;gap:3px;
+  color:var(--ink-soft);font-size:9.5px;font-weight:700;padding:4px 6px;cursor:pointer;flex:1;
+}
+.nav-btn .ic{font-size:19px;}
+.nav-btn.active{color:var(--vino-500);}
+.nav-fab{
+  width:52px;height:52px;border-radius:50%;background:var(--vino-500);color:#fff;border:none;
+  font-size:26px;display:flex;align-items:center;justify-content:center;cursor:pointer;
+  box-shadow:0 8px 18px rgba(110,30,43,.4);margin-top:-26px;flex-shrink:0;
+}
+.nav-fab:active{transform:scale(.93);}
+
+/* ---------- Sheets / Modals ---------- */
+.overlay{
+  position:fixed;inset:0;background:rgba(20,14,9,.45);z-index:50;
+  display:flex;align-items:flex-end;justify-content:center;opacity:0;pointer-events:none;transition:opacity .2s ease;
+}
+.overlay.open{opacity:1;pointer-events:auto;}
+.sheet{
+  background:var(--cream);width:100%;max-width:560px;border-radius:22px 22px 0 0;
+  padding:10px 18px calc(22px + var(--safe-bottom));max-height:88vh;overflow-y:auto;
+  transform:translateY(100%);transition:transform .25s cubic-bezier(.32,.72,0,1);
+}
+.overlay.open .sheet{transform:translateY(0);}
+.sheet-handle{width:38px;height:4px;background:var(--line);border-radius:4px;margin:0 auto 14px;}
+.sheet h3{font-size:18px;margin-bottom:14px;}
+.qc-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:6px;}
+.qc-item{
+  background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:14px 6px;text-align:center;
+  cursor:pointer;font-size:11.5px;font-weight:600;color:var(--ink);
+}
+.qc-item .em{font-size:24px;display:block;margin-bottom:6px;}
+.qc-item:active{transform:scale(.95);}
+
+/* ---------- Forms ---------- */
+.field{margin-bottom:14px;}
+.field label{font-size:12px;font-weight:700;color:var(--ink-soft);text-transform:uppercase;letter-spacing:.04em;display:block;margin-bottom:6px;}
+.field input, .field select, .field textarea{
+  width:100%;padding:11px 13px;border-radius:10px;border:1px solid var(--line);background:var(--surface);
+  font-size:14.5px;color:var(--ink);font-family:inherit;
+}
+.field textarea{resize:vertical;min-height:64px;}
+.field-row{display:flex;gap:10px;}
+.field-row .field{flex:1;}
+.pill-select{display:flex;gap:6px;flex-wrap:wrap;}
+.pill-opt{
+  padding:8px 13px;border-radius:20px;border:1px solid var(--line);background:var(--surface);
+  font-size:12.5px;font-weight:600;cursor:pointer;color:var(--ink-soft);
+}
+.pill-opt.active{background:var(--vino-500);border-color:var(--vino-500);color:#fff;}
+
+/* ---------- Toast ---------- */
+#toastRoot{position:fixed;top:calc(14px + var(--safe-top));left:50%;transform:translateX(-50%);z-index:80;display:flex;flex-direction:column;gap:8px;align-items:center;width:calc(100% - 40px);max-width:520px;}
+.toast{
+  background:var(--ink);color:var(--cream);padding:11px 18px;border-radius:30px;font-size:13px;font-weight:600;
+  box-shadow:var(--shadow-l);opacity:0;transform:translateY(-10px);transition:all .25s ease;display:flex;align-items:center;gap:8px;
+}
+.toast.show{opacity:1;transform:translateY(0);}
+:root[data-theme="dark"] .toast{background:var(--vino-500);color:#fff;}
+
+/* ---------- Progress / achievements ---------- */
+.achv-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;}
+.achv{
+  background:var(--surface);border:1px solid var(--line);border-radius:var(--radius-m);padding:14px 8px;text-align:center;
+  opacity:.35;
+}
+.achv.unlocked{opacity:1;box-shadow:var(--shadow-s);}
+.achv .em{font-size:24px;}
+.achv .nm{font-size:10.5px;font-weight:700;margin-top:6px;}
+
+.bar-chart{display:flex;align-items:flex-end;gap:8px;height:110px;padding:6px 2px;}
+.bar-col{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%;gap:6px;}
+.bar-col .bar{width:100%;max-width:26px;border-radius:6px 6px 3px 3px;background:var(--habano-300);}
+.bar-col .bar.today{background:var(--vino-500);}
+.bar-col .lbl{font-size:10px;color:var(--ink-soft);}
+
+.heatmap{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;}
+.heat-cell{aspect-ratio:1;border-radius:5px;background:var(--habano-100);}
+.heat-cell.on{background:var(--vino-500);}
+
+/* Calendar */
+.cal-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;text-align:center;}
+.cal-dow{font-size:10.5px;color:var(--ink-soft);font-weight:700;padding-bottom:6px;}
+.cal-day{
+  aspect-ratio:1;border-radius:10px;display:flex;flex-direction:column;align-items:center;justify-content:center;
+  font-size:12.5px;background:var(--surface);border:1px solid var(--line);cursor:pointer;position:relative;
+}
+.cal-day.mut{opacity:.3;}
+.cal-day.today{border:2px solid var(--vino-500);font-weight:800;}
+.cal-day .dots{display:flex;gap:2px;margin-top:3px;}
+.cal-day .dot{width:4px;height:4px;border-radius:50%;background:var(--vino-500);}
+
+.link-chip{display:inline-flex;align-items:center;gap:5px;background:var(--habano-100);color:var(--habano-700);border-radius:16px;padding:5px 11px;font-size:11.5px;font-weight:600;margin:3px 4px 0 0;}
+
+/* search */
+.search-overlay{position:fixed;inset:0;background:var(--cream);z-index:60;display:flex;flex-direction:column;padding:calc(14px + var(--safe-top)) 16px 16px;transform:translateY(-100%);transition:transform .25s ease;}
+.search-overlay.open{transform:translateY(0);}
+.search-input-row{display:flex;gap:10px;align-items:center;}
+.search-input-row input{flex:1;padding:12px 14px;border-radius:12px;border:1px solid var(--line);background:var(--surface);font-size:15px;color:var(--ink);}
+
+/* misc */
+.flex-between{display:flex;justify-content:space-between;align-items:center;}
+.muted{color:var(--ink-soft);}
+.mt-8{margin-top:8px;} .mt-14{margin-top:14px;} .mb-0{margin-bottom:0;}
+.hidden{display:none !important;}
+.swipe-x{overflow-x:auto;white-space:nowrap;scrollbar-width:none;}
+.swipe-x::-webkit-scrollbar{display:none;}
+::-webkit-scrollbar{width:0;height:0;}
+</style>
+</head>
+<body>
+<div id="app">
+  <header id="topbar">
+    <div>
+      <div class="greet-eyebrow" id="tbEyebrow">STARK OS</div>
+      <h1 id="tbTitle">Inicio</h1>
+      <div class="date" id="tbDate"></div>
+    </div>
+    <div class="topbar-actions">
+      <button class="icon-btn" id="btnSearch" title="Buscar">🔍</button>
+      <button class="icon-btn" id="btnTheme" title="Tema">🌙</button>
+    </div>
+  </header>
+
+  <main id="view"></main>
+
+  <nav id="bottomnav">
+    <button class="nav-btn" data-view="home"><span class="ic">🏠</span>Inicio</button>
+    <button class="nav-btn" data-view="tasks"><span class="ic">✅</span>Tareas</button>
+    <button class="nav-btn" data-view="habits"><span class="ic">🔥</span>Hábitos</button>
+    <button class="nav-fab" id="fabBtn">+</button>
+    <button class="nav-btn" data-view="goals"><span class="ic">🎯</span>Metas</button>
+    <button class="nav-btn" data-view="more"><span class="ic">☰</span>Más</button>
+  </nav>
+
+  <div class="overlay" id="qcOverlay">
+    <div class="sheet">
+      <div class="sheet-handle"></div>
+      <h3>Creación rápida</h3>
+      <div class="qc-grid">
+        <div class="qc-item" data-create="task"><span class="em">✅</span>Tarea</div>
+        <div class="qc-item" data-create="habit"><span class="em">🔥</span>Hábito</div>
+        <div class="qc-item" data-create="expense"><span class="em">💰</span>Gasto</div>
+        <div class="qc-item" data-create="income"><span class="em">💵</span>Ingreso</div>
+        <div class="qc-item" data-create="workout"><span class="em">🏋️</span>Entreno</div>
+        <div class="qc-item" data-create="goal"><span class="em">🎯</span>Meta</div>
+        <div class="qc-item" data-create="study"><span class="em">📚</span>Estudio</div>
+        <div class="qc-item" data-create="note"><span class="em">🧠</span>Nota</div>
+        <div class="qc-item" data-create="pomodoro"><span class="em">⏱️</span>Enfoque</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="overlay" id="modalOverlay">
+    <div class="sheet" id="modalSheet"></div>
+  </div>
+
+  <div class="search-overlay" id="searchOverlay">
+    <div class="search-input-row">
+      <input type="text" id="searchInput" placeholder="Buscar tareas, metas, notas, gastos…">
+      <button class="icon-btn" id="btnCloseSearch">✕</button>
+    </div>
+    <div id="searchResults" class="mt-14"></div>
+  </div>
+
+  <div id="toastRoot"></div>
+</div>
+
+<script>
+/* ============================================================
+   STARK OS — App logic
+   Vanilla JS, single file, localStorage persistence.
+   ============================================================ */
+(function(){
+"use strict";
+
+const STORAGE_KEY = "stark_os_data_v1";
+const DOW = ["Dom","Lun","Mar","Mié","Jue","Vie","Sáb"];
+const MONTHS = ["enero","febrero","marzo","abril","mayo","junio","julio","agosto","septiembre","octubre","noviembre","diciembre"];
+
+/* ---------- Utilities ---------- */
+function uid(){ return Date.now().toString(36)+Math.random().toString(36).slice(2,8); }
+function todayISO(){ return new Date().toISOString().slice(0,10); }
+function fmtMoney(n){
+  n = Math.round(n||0);
+  return "$" + n.toLocaleString("es-CO");
+}
+function fmtDateShort(iso){
+  if(!iso) return "";
+  const d = new Date(iso+"T00:00:00");
+  return d.getDate()+" "+MONTHS[d.getMonth()].slice(0,3);
+}
+function daysBetween(a,b){
+  const d1 = new Date(a+"T00:00:00"), d2=new Date(b+"T00:00:00");
+  return Math.round((d2-d1)/86400000);
+}
+function clamp(n,min,max){ return Math.max(min,Math.min(max,n)); }
+function addDaysISO(iso,n){
+  const d = new Date(iso+"T00:00:00"); d.setDate(d.getDate()+n); return d.toISOString().slice(0,10);
+}
+
+/* ---------- Toast ---------- */
+function toast(msg, emoji){
+  const root = document.getElementById("toastRoot");
+  const t = document.createElement("div");
+  t.className = "toast";
+  t.innerHTML = (emoji?emoji+" ":"") + msg;
+  root.appendChild(t);
+  requestAnimationFrame(()=>t.classList.add("show"));
+  setTimeout(()=>{ t.classList.remove("show"); setTimeout(()=>t.remove(),300); }, 2400);
+}
+
+/* ---------- Data layer ---------- */
+let DB = null;
+
+function defaultData(demo){
+  const t = todayISO();
+  const data = {
+    profile:{ name:"Juan", theme:"light", createdAt:t, demoLoaded: !!demo },
+    tasks:[], projects:[], habits:[],
+    workouts:{ routines:[], sessions:[] },
+    finance:{ accounts:[], transactions:[], budgets:[] },
+    goals:[], study:{ subjects:[], sessions:[] },
+    notes:[], pomodoroLog:[],
+    gamification:{ xp:0, achievements:[], rewards:[] },
+    xpTable:{ task:20, habit:30, workout:100, studyHour:80, goal:500, pomodoro:40 },
+    levelNames:{1:"Novato",5:"Disciplinado",10:"Guerrero",20:"Élite",30:"Maestro",50:"Leyenda"}
+  };
+  if(demo) seedDemoData(data);
+  return data;
+}
+
+function seedDemoData(data){
+  const t = todayISO();
+  // Projects
+  const projId = uid();
+  data.projects.push({id:projId, name:"Plan de entrenamiento", desc:"Rutina de fuerza para el semestre", deadline:addDaysISO(t,60), priority:"media"});
+  // Tasks
+  data.tasks.push(
+    {id:uid(), title:"Enviar propuesta al cliente", desc:"", date:t, time:"09:00", priority:"alta", category:"Trabajo", project:"", tags:["urgente"], status:"por-hacer", repeat:"", subtasks:[], notes:""},
+    {id:uid(), title:"Preparar rutina de gimnasio", desc:"", date:t, time:"11:00", priority:"media", category:"Salud", project:projId, tags:[], status:"en-progreso", repeat:"", subtasks:[], notes:""},
+    {id:uid(), title:"Leer capítulo 4 de libro", desc:"", date:t, time:"20:00", priority:"baja", category:"Personal", project:"", tags:["lectura"], status:"por-hacer", repeat:"", subtasks:[], notes:""},
+    {id:uid(), title:"Pagar servicios", desc:"", date:addDaysISO(t,-1), time:"", priority:"alta", category:"Finanzas", project:"", tags:[], status:"completada", repeat:"", subtasks:[], notes:""},
+    {id:uid(), title:"Revisar presupuesto del mes", desc:"", date:addDaysISO(t,2), time:"", priority:"media", category:"Finanzas", project:"", tags:[], status:"por-hacer", repeat:"", subtasks:[], notes:""}
+  );
+  // Habits
+  function historyStreak(days){
+    const h = {}; for(let i=1;i<=days;i++){ h[addDaysISO(t,-i)] = true; } return h;
+  }
+  data.habits.push(
+    {id:uid(), name:"Entrenar", icon:"🏋️", frequency:"semanal", days:[1,2,3,4,5], goal:"5x semana", history:historyStreak(11), streak:11, bestStreak:14},
+    {id:uid(), name:"Leer", icon:"📚", frequency:"diaria", days:[0,1,2,3,4,5,6], goal:"20 min", history:historyStreak(4), streak:4, bestStreak:9},
+    {id:uid(), name:"Meditar", icon:"🧘", frequency:"diaria", days:[0,1,2,3,4,5,6], goal:"10 min", history:historyStreak(2), streak:2, bestStreak:6},
+    {id:uid(), name:"Tomar agua", icon:"💧", frequency:"diaria", days:[0,1,2,3,4,5,6], goal:"2L", history:historyStreak(6), streak:6, bestStreak:20},
+    {id:uid(), name:"Dormir temprano", icon:"😴", frequency:"diaria", days:[0,1,2,3,4,5,6], goal:"antes de 11pm", history:{}, streak:0, bestStreak:5}
+  );
+  // Workouts
+  data.workouts.routines.push({id:uid(), name:"Pecho + Tríceps", exercises:[
+    {name:"Press banca", sets:[{reps:10,weight:60}]},
+    {name:"Fondos", sets:[{reps:12,weight:0}]}
+  ]});
+  data.workouts.sessions.push(
+    {id:uid(), date:addDaysISO(t,-14), routineName:"Pecho + Tríceps", exercises:[{name:"Press banca", sets:[{reps:10,weight:60},{reps:10,weight:60}]}]},
+    {id:uid(), date:addDaysISO(t,-7), routineName:"Pecho + Tríceps", exercises:[{name:"Press banca", sets:[{reps:10,weight:65},{reps:9,weight:65}]}]},
+    {id:uid(), date:addDaysISO(t,-2), routineName:"Pecho + Tríceps", exercises:[{name:"Press banca", sets:[{reps:8,weight:70},{reps:8,weight:70}]}]}
+  );
+  // Finance
+  const accSavings = uid(), accCash = uid(), accBank = uid();
+  data.finance.accounts.push(
+    {id:accSavings, name:"Ahorros", balance:5000000},
+    {id:accBank, name:"Cuenta Nequi", balance:500000},
+    {id:accCash, name:"Efectivo", balance:200000}
+  );
+  data.finance.budgets.push(
+    {category:"Alimentación", limit:600000},
+    {category:"Entretenimiento", limit:200000},
+    {category:"Transporte", limit:250000}
+  );
+  data.finance.transactions.push(
+    {id:uid(), type:"expense", amount:45000, accountId:accCash, category:"Alimentación", date:t, note:"Almuerzo"},
+    {id:uid(), type:"expense", amount:40000, accountId:accBank, category:"Transporte", date:t, note:"Gasolina"},
+    {id:uid(), type:"expense", amount:120000, accountId:accBank, category:"Entretenimiento", date:addDaysISO(t,-3), note:"Cine y cena"},
+    {id:uid(), type:"income", amount:3500000, accountId:accBank, category:"Salario", date:addDaysISO(t,-5), note:"Nómina"},
+    {id:uid(), type:"expense", amount:80000, accountId:accCash, category:"Alimentación", date:addDaysISO(t,-1), note:"Mercado"}
+  );
+  // Goals
+  const goalId = uid();
+  data.goals.push(
+    {id:goalId, name:"Ahorrar $10.000.000", icon:"💰", desc:"Fondo de emergencia", deadline:addDaysISO(t,120), targetValue:10000000, currentValue:5500000, linkedTasks:[], linkedHabits:[]},
+    {id:uid(), name:"Viaje a Japón", icon:"✈️", desc:"Dos semanas explorando Tokio y Kioto", deadline:addDaysISO(t,240), targetValue:100, currentValue:35, linkedTasks:[], linkedHabits:[]},
+    {id:uid(), name:"Leer 20 libros", icon:"📚", desc:"", deadline:addDaysISO(t,180), targetValue:20, currentValue:7, linkedTasks:[], linkedHabits:[]}
+  );
+  // Study
+  const subjId = uid();
+  data.study.subjects.push({id:subjId, name:"Cálculo II", topics:12, color:"#6E1E2B"});
+  data.study.sessions.push(
+    {id:uid(), subjectId:subjId, date:t, minutes:70},
+    {id:uid(), subjectId:subjId, date:addDaysISO(t,-1), minutes:100}
+  );
+  // Notes
+  data.notes.push(
+    {id:uid(), title:"Plan para viajar a Japón", content:"Itinerario: Tokio 5 días, Kioto 4 días, Osaka 3 días. Presupuesto estimado $8.000.000.", tags:["viajes"], linkedType:"goal", linkedId:data.goals[1].id, favorite:true, createdAt:t},
+    {id:uid(), title:"Ideas de contenido", content:"Publicar avances de entrenamiento cada semana.", tags:["ideas"], linkedType:"", linkedId:"", favorite:false, createdAt:t}
+  );
+  // Gamification
+  data.gamification.xp = 7450;
+  data.gamification.rewards.push(
+    {id:uid(), name:"Comprarme algo que quiero", xpRequired:10000, unlocked:false, unlockedDate:""},
+    {id:uid(), name:"Fin de semana fuera de la ciudad", xpRequired:20000, unlocked:false, unlockedDate:""}
+  );
+  data.gamification.achievements.push("streak7","first-workout");
+}
+
+function load(){
+  try{
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if(raw){ DB = JSON.parse(raw); }
+    else { DB = defaultData(true); save(); }
+  }catch(e){ DB = defaultData(true); }
+  if(!DB.profile) DB.profile = {name:"Juan", theme:"light"};
+}
+function save(){
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(DB));
+}
+
+/* ---------- Gamification engine ---------- */
+function levelFromXP(xp){
+  // Level n requires n*400 cumulative XP (progressive)
+  let level = 1, need = 0, prevNeed = 0;
+  while(true){
+    need += level*400;
+    if(xp < need){ break; }
+    prevNeed = need; level++;
+  }
+  const xpIntoLevel = xp - prevNeed;
+  const xpForThisLevel = need - prevNeed;
+  return { level, xpIntoLevel, xpForThisLevel, xpToNext: xpForThisLevel - xpIntoLevel };
+}
+function levelName(level){
+  const names = DB.levelNames;
+  const keys = Object.keys(names).map(Number).sort((a,b)=>a-b);
+  let chosen = names[1] || "Novato";
+  keys.forEach(k=>{ if(level>=k) chosen = names[k]; });
+  return chosen;
+}
+function addXP(amount, reason){
+  DB.gamification.xp += amount;
+  save();
+  toast("+"+amount+" XP · "+reason, "⚡");
+  checkAchievements();
+}
+function checkAchievements(){
+  const a = DB.gamification.achievements;
+  const has = (k)=>a.includes(k);
+  const unlock = (k,label)=>{ if(!has(k)){ a.push(k); toast("Logro desbloqueado: "+label,"🏆"); } };
+  const doneTasks = DB.tasks.filter(t=>t.status==="completada").length;
+  if(doneTasks>=1) unlock("first-task","Primera tarea completada");
+  if(doneTasks>=100) unlock("tasks-100","100 tareas completadas");
+  const maxStreak = Math.max(0,...DB.habits.map(h=>h.streak||0));
+  if(maxStreak>=7) unlock("streak7","7 días de racha");
+  if(DB.workouts.sessions.length>=1) unlock("first-workout","Primer entrenamiento");
+  const studyMinutes = DB.study.sessions.reduce((s,x)=>s+x.minutes,0);
+  if(studyMinutes>=600) unlock("study-10h","10 horas estudiadas");
+  if(DB.finance.transactions.length>=1) unlock("first-finance","Primer registro financiero");
+  // rewards
+  DB.gamification.rewards.forEach(r=>{
+    if(!r.unlocked && DB.gamification.xp>=r.xpRequired){ r.unlocked=true; r.unlockedDate=todayISO(); toast("Recompensa desbloqueada: "+r.name,"🎁"); }
+  });
+  save();
+}
+
+/* ---------- Streak calc ---------- */
+function recomputeHabitStreak(h){
+  let streak = 0;
+  let d = h.history[todayISO()] ? todayISO() : addDaysISO(todayISO(),-1);
+  // if today not done, streak counts up to yesterday if yesterday was done
+  if(!h.history[todayISO()] && !h.history[d]){ h.streak = 0; return; }
+  while(h.history[d]){ streak++; d = addDaysISO(d,-1); }
+  h.streak = streak;
+  h.bestStreak = Math.max(h.bestStreak||0, streak);
+}
+
+/* ---------- Router ---------- */
+let currentView = "home";
+const viewTitles = {
+  home:{eyebrow:"STARK OS", title:()=>"Hola, "+DB.profile.name},
+  tasks:{eyebrow:"PRODUCTIVIDAD", title:()=>"Tareas"},
+  habits:{eyebrow:"DISCIPLINA", title:()=>"Hábitos"},
+  workouts:{eyebrow:"SALUD", title:()=>"Entrenamiento"},
+  finance:{eyebrow:"DINERO", title:()=>"Finanzas"},
+  goals:{eyebrow:"DIRECCIÓN", title:()=>"Metas"},
+  study:{eyebrow:"CONOCIMIENTO", title:()=>"Estudios"},
+  notes:{eyebrow:"SEGUNDO CEREBRO", title:()=>"Notas"},
+  pomodoro:{eyebrow:"ENFOQUE", title:()=>"Pomodoro"},
+  calendar:{eyebrow:"AGENDA", title:()=>"Calendario"},
+  progress:{eyebrow:"EVOLUCIÓN", title:()=>"Mi evolución"},
+  more:{eyebrow:"STARK OS", title:()=>"Más"},
+  settings:{eyebrow:"AJUSTES", title:()=>"Configuración"},
+  ai:{eyebrow:"ASISTENTE", title:()=>"Stark AI"}
+};
+
+function navigate(view){
+  currentView = view;
+  document.querySelectorAll(".nav-btn").forEach(b=>b.classList.toggle("active", b.dataset.view===view));
+  const meta = viewTitles[view] || viewTitles.home;
+  document.getElementById("tbEyebrow").textContent = meta.eyebrow;
+  document.getElementById("tbTitle").textContent = meta.title();
+  document.getElementById("tbDate").textContent = view==="home" ? longDate() : "";
+  const renderer = renderers[view] || renderers.home;
+  document.getElementById("view").innerHTML = "";
+  renderer(document.getElementById("view"));
+  window.scrollTo(0,0);
+}
+function longDate(){
+  const d = new Date();
+  return DOW[d.getDay()]+" · "+d.getDate()+" de "+MONTHS[d.getMonth()];
+}
+
+/* ---------- Shared render helpers ---------- */
+function el(tag, cls, html){
+  const e = document.createElement(tag);
+  if(cls) e.className = cls;
+  if(html!==undefined) e.innerHTML = html;
+  return e;
+}
+function todaysTasks(){ return DB.tasks.filter(t=>t.date===todayISO()); }
+function pendingTasks(){ return DB.tasks.filter(t=>t.status!=="completada"); }
+
+/* ============================================================
+   VIEW: HOME (Dashboard)
+   ============================================================ */
+function computeDayProgress(){
+  const tt = todaysTasks();
+  const taskPct = tt.length ? Math.round(tt.filter(t=>t.status==="completada").length/tt.length*100) : 100;
+  const habitsToday = DB.habits.filter(h=>h.days.includes(new Date().getDay()));
+  const habitPct = habitsToday.length ? Math.round(habitsToday.filter(h=>h.history[todayISO()]).length/habitsToday.length*100) : 100;
+  const workedOutToday = DB.workouts.sessions.some(s=>s.date===todayISO());
+  const trainPct = workedOutToday ? 100 : 40;
+  const studyToday = DB.study.sessions.filter(s=>s.date===todayISO()).reduce((s,x)=>s+x.minutes,0);
+  const studyPct = clamp(Math.round(studyToday/60*100),0,100) || (studyToday>0?100:20);
+  const spentToday = DB.finance.transactions.filter(t=>t.date===todayISO() && t.type==="expense").reduce((s,x)=>s+x.amount,0);
+  const budgetDaily = DB.finance.budgets.reduce((s,b)=>s+b.limit,0)/30 || 50000;
+  const financePct = clamp(100 - Math.round((spentToday/ (budgetDaily||1))*40),10,100);
+  const overall = Math.round((taskPct+habitPct+trainPct+studyPct+financePct)/5);
+  return {overall, taskPct, habitPct, trainPct, studyPct, financePct, spentToday, studyToday};
+}
+
+function renderHome(root){
+  const prog = computeDayProgress();
+  const lvl = levelFromXP(DB.gamification.xp);
+  const maxStreak = Math.max(0,...DB.habits.map(h=>h.streak||0));
+
+  // Hero
+  const hero = el("div","hero-progress");
+  hero.innerHTML = `
+    <div class="hero-top">
+      <div>
+        <div class="hero-pct">${prog.overall}%</div>
+        <div class="hero-label">Progreso del día</div>
+      </div>
+      <div class="hero-streak"><span class="flame">🔥</span><br>${maxStreak} días</div>
+    </div>
+    <div class="hero-bars">
+      ${barMini("Product.",prog.taskPct)}
+      ${barMini("Hábitos",prog.habitPct)}
+      ${barMini("Entreno",prog.trainPct)}
+      ${barMini("Estudio",prog.studyPct)}
+      ${barMini("Finanzas",prog.financePct)}
+    </div>`;
+  root.appendChild(hero);
+
+  // Insights
+  const insights = buildInsights(prog);
+  insights.forEach(i=> root.appendChild(el("div","insight "+i.cls, `<span class="em">${i.em}</span><span>${i.text}</span>`)));
+
+  // Level card
+  const lvlCard = el("div","card level-card");
+  lvlCard.innerHTML = `
+    <div class="level-badge" style="--xp-pct:${clamp(lvl.xpIntoLevel/lvl.xpForThisLevel*100,4,100)}"><div class="level-badge-inner">${lvl.level}</div></div>
+    <div class="level-info">
+      <div class="lvl-title">Nivel ${lvl.level} · ${levelName(lvl.level)}</div>
+      <div class="lvl-xp">${DB.gamification.xp.toLocaleString("es-CO")} XP · faltan ${lvl.xpToNext.toLocaleString("es-CO")} para subir</div>
+      <div class="xp-track"><div class="xp-fill" style="width:${clamp(lvl.xpIntoLevel/lvl.xpForThisLevel*100,2,100)}%"></div></div>
+    </div>`;
+  root.appendChild(lvlCard);
+
+  // Stat grid
+  root.appendChild(el("div","section-label","RESUMEN DE HOY"));
+  const grid = el("div","stat-grid");
+  const tt = todaysTasks();
+  grid.innerHTML = `
+    ${statTile(tt.filter(t=>t.status==="completada").length+"/"+tt.length,"Tareas")}
+    ${statTile(DB.habits.filter(h=>h.history[todayISO()]).length+"/"+DB.habits.filter(h=>h.days.includes(new Date().getDay())).length,"Hábitos")}
+    ${statTile(fmtMoney(prog.spentToday),"Gastado hoy")}
+    ${statTile((prog.studyToday/60).toFixed(1)+"h","Estudio")}
+    ${statTile(DB.workouts.sessions.some(s=>s.date===todayISO())?"Sí":"No","Entrenó hoy")}
+    ${statTile("+"+todaysXP()+" XP","Ganado hoy")}
+  `;
+  root.appendChild(grid);
+
+  // Finance summary
+  root.appendChild(el("div","section-label","RESUMEN FINANCIERO"));
+  const fin = financeSummary();
+  const finCard = el("div","card");
+  finCard.innerHTML = `
+    <div class="flex-between"><span class="muted" style="font-size:13px">Saldo total</span><strong style="font-family:var(--font-display);font-size:18px">${fmtMoney(fin.balance)}</strong></div>
+    <div class="flex-between mt-8"><span class="muted" style="font-size:12.5px">Ingresos del mes</span><span style="color:var(--success);font-weight:700;font-size:13px">${fmtMoney(fin.income)}</span></div>
+    <div class="flex-between mt-8"><span class="muted" style="font-size:12.5px">Gastos del mes</span><span style="color:var(--danger);font-weight:700;font-size:13px">${fmtMoney(fin.expense)}</span></div>
+    <div class="flex-between mt-8"><span class="muted" style="font-size:12.5px">Ahorro del mes</span><span style="color:var(--habano-700);font-weight:700;font-size:13px">${fmtMoney(fin.income-fin.expense)}</span></div>
+  `;
+  root.appendChild(finCard);
+
+  // Upcoming
+  root.appendChild(el("div","section-label","PRÓXIMOS EVENTOS"));
+  const upcoming = getUpcoming();
+  const upCard = el("div","card card-tight");
+  if(!upcoming.length){ upCard.appendChild(emptyState("📭","No tienes eventos próximos.")); }
+  else upcoming.slice(0,5).forEach(u=> upCard.appendChild(rowGeneric(u)));
+  root.appendChild(upCard);
+}
+function barMini(label,pct){
+  return `<div class="hero-bar"><div class="hero-bar-track"><div class="hero-bar-fill" style="width:${clamp(pct,3,100)}%"></div></div><div class="hero-bar-label">${label}</div></div>`;
+}
+function statTile(val,lbl){ return `<div class="stat-tile"><div class="val">${val}</div><div class="lbl">${lbl}</div></div>`; }
+function emptyState(em,text){ return el("div","empty-state", `<div class="em">${em}</div><p>${text}</p>`); }
+
+function todaysXP(){
+  // approximate: count completed items today via a light log stored on objects isn't tracked separately;
+  // we recompute a rough estimate from tasks/habits marked today + pomodoro sessions today.
+  let xp = 0;
+  DB.tasks.forEach(t=>{ if(t.status==="completada" && t.completedOn===todayISO()) xp += DB.xpTable.task; });
+  DB.habits.forEach(h=>{ if(h.history[todayISO()]) xp += DB.xpTable.habit; });
+  DB.workouts.sessions.forEach(s=>{ if(s.date===todayISO()) xp += DB.xpTable.workout; });
+  DB.pomodoroLog.forEach(p=>{ if(p.date===todayISO()) xp += DB.xpTable.pomodoro; });
+  return xp;
+}
+
+function buildInsights(prog){
+  const list = [];
+  const nextWorkout = DB.workouts.sessions.length; // placeholder
+  const overdueGoal = DB.goals.find(g=> g.deadline && daysBetween(todayISO(),g.deadline)<7 && daysBetween(todayISO(),g.deadline)>=0 && (g.currentValue/g.targetValue)<0.9);
+  if(overdueGoal) list.push({em:"⚠️", cls:"warn", text:`Tu meta "${overdueGoal.name}" vence en ${daysBetween(todayISO(),overdueGoal.deadline)} días.`});
+  const maxStreak = Math.max(0,...DB.habits.map(h=>h.streak||0));
+  if(maxStreak>=5) list.push({em:"🔥", cls:"good", text:`Llevas ${maxStreak} días consecutivos. ¡Sigue así!`});
+  const tt = todaysTasks().filter(t=>t.date===todayISO() && t.time);
+  const nextTask = tt.filter(t=>t.status!=="completada").sort((a,b)=>a.time.localeCompare(b.time))[0];
+  if(nextTask) list.push({em:"⏰", cls:"", text:`Siguiente: "${nextTask.title}" a las ${nextTask.time}.`});
+  const budgetTotal = DB.finance.budgets.reduce((s,b)=>s+b.limit,0);
+  if(budgetTotal>0){
+    const spentMonth = monthExpenses();
+    if(spentMonth > budgetTotal*0.8) list.push({em:"💰", cls:"warn", text:`Has usado ${Math.round(spentMonth/budgetTotal*100)}% de tu presupuesto mensual.`});
+  }
+  if(!list.length) list.push({em:"✨", cls:"good", text:"Vas al día. No hay urgencias pendientes."});
+  return list.slice(0,3);
+}
+function monthExpenses(){
+  const ym = todayISO().slice(0,7);
+  return DB.finance.transactions.filter(t=>t.type==="expense" && t.date.startsWith(ym)).reduce((s,x)=>s+x.amount,0);
+}
+function financeSummary(){
+  const ym = todayISO().slice(0,7);
+  const balance = DB.finance.accounts.reduce((s,a)=>s+a.balance,0);
+  const income = DB.finance.transactions.filter(t=>t.type==="income" && t.date.startsWith(ym)).reduce((s,x)=>s+x.amount,0);
+  const expense = monthExpenses();
+  return {balance, income, expense};
+}
+function getUpcoming(){
+  const items = [];
+  DB.tasks.filter(t=>t.status!=="completada" && t.date>=todayISO()).forEach(t=> items.push({icon:"✅", title:t.title, sub:fmtDateShort(t.date)+(t.time?" · "+t.time:""), date:t.date}));
+  DB.goals.forEach(g=>{ if(g.deadline>=todayISO()) items.push({icon:g.icon||"🎯", title:g.name, sub:"Vence "+fmtDateShort(g.deadline), date:g.deadline}); });
+  items.sort((a,b)=>a.date.localeCompare(b.date));
+  return items;
+}
+function rowGeneric(u){
+  return el("div","row", `<div class="row-emoji">${u.icon}</div><div class="row-body"><div class="row-title">${u.title}</div><div class="row-sub">${u.sub}</div></div>`);
+}
+
+/* ============================================================
+   VIEW: TASKS
+   ============================================================ */
+let taskViewMode = "list";
+let taskFilter = "todas";
+function renderTasks(root){
+  const seg = el("div","segmented");
+  seg.innerHTML = `<button data-m="list" class="${taskViewMode==='list'?'active':''}">Lista</button><button data-m="kanban" class="${taskViewMode==='kanban'?'active':''}">Kanban</button>`;
+  seg.querySelectorAll("button").forEach(b=>b.onclick=()=>{ taskViewMode=b.dataset.m; navigate("tasks"); });
+  root.appendChild(seg);
+
+  const chips = el("div","chip-row");
+  ["todas","hoy","pendientes","completadas"].forEach(f=>{
+    const c = el("div","chip"+(taskFilter===f?" active":""), f[0].toUpperCase()+f.slice(1));
+    c.onclick = ()=>{ taskFilter=f; navigate("tasks"); };
+    chips.appendChild(c);
+  });
+  root.appendChild(chips);
+
+  let list = DB.tasks.slice();
+  if(taskFilter==="hoy") list = list.filter(t=>t.date===todayISO());
+  if(taskFilter==="pendientes") list = list.filter(t=>t.status!=="completada");
+  if(taskFilter==="completadas") list = list.filter(t=>t.status==="completada");
+  list.sort((a,b)=> (a.date||"9999").localeCompare(b.date||"9999"));
+
+  if(taskViewMode==="list"){
+    const card = el("div","card card-tight");
+    if(!list.length) card.appendChild(emptyState("✅","No hay tareas aquí. Crea una con el botón +."));
+    else list.forEach(t=> card.appendChild(taskRow(t)));
+    root.appendChild(card);
+  } else {
+    const cols = {"por-hacer":"Por hacer","en-progreso":"En progreso","completada":"Hecho"};
+    const kb = el("div","kanban");
+    Object.keys(cols).forEach(st=>{
+      const col = el("div","kanban-col");
+      col.innerHTML = `<h4>${cols[st]}</h4>`;
+      list.filter(t=>t.status===st).forEach(t=>{
+        const kc = el("div","kcard");
+        kc.innerHTML = `<div class="row-title">${t.title}</div><div class="row-sub"><span class="tag prio-${t.priority}">${t.priority}</span>${t.category?'<span class="tag">'+t.category+'</span>':''}</div>`;
+        kc.onclick = ()=>openTaskEditor(t);
+        col.appendChild(kc);
+      });
+      kb.appendChild(col);
+    });
+    root.appendChild(kb);
+  }
+
+  root.appendChild(el("div","section-label","PROYECTOS"));
+  const pCard = el("div","card card-tight");
+  if(!DB.projects.length) pCard.appendChild(emptyState("📁","Sin proyectos todavía."));
+  else DB.projects.forEach(p=>{
+    const related = DB.tasks.filter(t=>t.project===p.id);
+    const doneCount = related.filter(t=>t.status==="completada").length;
+    const pct = related.length ? Math.round(doneCount/related.length*100) : 0;
+    const row = el("div","row");
+    row.innerHTML = `<div class="row-emoji">📁</div><div class="row-body"><div class="row-title">${p.name}</div><div class="row-sub">${related.length} tareas · ${pct}% completo${p.deadline?' · vence '+fmtDateShort(p.deadline):''}</div></div>`;
+    pCard.appendChild(row);
+  });
+  root.appendChild(pCard);
+}
+function taskRow(t){
+  const row = el("div","row");
+  const check = el("div","row-check"+(t.status==="completada"?" done":""), t.status==="completada"?"✓":"");
+  check.onclick = (e)=>{ e.stopPropagation(); toggleTask(t); };
+  const body = el("div","row-body");
+  body.innerHTML = `<div class="row-title ${t.status==='completada'?'done':''}">${t.title}</div>
+    <div class="row-sub">
+      ${t.date?('<span>'+fmtDateShort(t.date)+(t.time?' · '+t.time:'')+'</span>'):''}
+      <span class="tag prio-${t.priority}">${t.priority}</span>
+      ${t.category?'<span class="tag">'+t.category+'</span>':''}
+    </div>`;
+  row.appendChild(check); row.appendChild(body);
+  row.onclick = ()=>openTaskEditor(t);
+  return row;
+}
+function toggleTask(t){
+  if(t.status==="completada"){ t.status="por-hacer"; delete t.completedOn; }
+  else { t.status="completada"; t.completedOn=todayISO(); addXP(DB.xpTable.task,"Tarea completada"); }
+  save(); navigate(currentView);
+}
+function openTaskEditor(existing){
+  const t = existing || {id:uid(), title:"", desc:"", date:todayISO(), time:"", priority:"media", category:"", project:"", tags:[], status:"por-hacer", repeat:"", notes:""};
+  const body = `
+    <div class="field"><label>Título</label><input id="f_title" value="${escAttr(t.title)}" placeholder="¿Qué necesitas hacer?"></div>
+    <div class="field-row">
+      <div class="field"><label>Fecha</label><input id="f_date" type="date" value="${t.date||""}"></div>
+      <div class="field"><label>Hora</label><input id="f_time" type="time" value="${t.time||""}"></div>
+    </div>
+    <div class="field"><label>Prioridad</label><div class="pill-select" id="f_prio">
+      ${["baja","media","alta"].map(p=>`<div class="pill-opt ${t.priority===p?'active':''}" data-v="${p}">${p}</div>`).join("")}
+    </div></div>
+    <div class="field"><label>Categoría</label><input id="f_cat" value="${escAttr(t.category)}" placeholder="Trabajo, Salud, Personal…"></div>
+    <div class="field"><label>Notas</label><textarea id="f_notes" placeholder="Detalles adicionales">${t.notes||""}</textarea></div>
+    <button class="btn btn-primary btn-block" id="f_save">Guardar tarea</button>
+    ${existing?'<button class="btn btn-danger btn-block mt-8" id="f_del">Eliminar tarea</button>':''}
+  `;
+  openModal("Tarea", body, ()=>{
+    document.getElementById("f_prio").querySelectorAll(".pill-opt").forEach(p=>p.onclick=()=>{
+      document.getElementById("f_prio").querySelectorAll(".pill-opt").forEach(x=>x.classList.remove("active"));
+      p.classList.add("active"); t.priority = p.dataset.v;
+    });
+    document.getElementById("f_save").onclick = ()=>{
+      t.title = document.getElementById("f_title").value.trim() || "Tarea sin título";
+      t.date = document.getElementById("f_date").value;
+      t.time = document.getElementById("f_time").value;
+      t.category = document.getElementById("f_cat").value.trim();
+      t.notes = document.getElementById("f_notes").value;
+      if(!existing) DB.tasks.push(t);
+      save(); closeModal(); navigate(currentView); toast("Tarea guardada","✅");
+    };
+    if(existing){
+      document.getElementById("f_del").onclick = ()=>{
+        DB.tasks = DB.tasks.filter(x=>x.id!==t.id); save(); closeModal(); navigate(currentView); toast("Tarea eliminada","🗑️");
+      };
+    }
+  });
+}
+function escAttr(s){ return (s||"").replace(/"/g,"&quot;"); }
+
+/* ============================================================
+   VIEW: HABITS
+   ============================================================ */
+function renderHabits(root){
+  root.appendChild(el("div","card card-tight", DB.habits.length? "" : ""));
+  const card = document.querySelector("#view .card");
+  if(!DB.habits.length){ card.appendChild(emptyState("🔥","Aún no tienes hábitos. Crea el primero.")); }
+  DB.habits.forEach(h=>{
+    recomputeHabitStreak(h);
+    const row = el("div","row");
+    const doneToday = !!h.history[todayISO()];
+    const check = el("div","row-check"+(doneToday?" done":""), doneToday?"✓":"");
+    check.onclick = (e)=>{ e.stopPropagation(); toggleHabit(h); };
+    const body = el("div","row-body");
+    body.innerHTML = `<div class="row-title">${h.icon} ${h.name}</div>
+      <div class="row-sub"><span>🔥 ${h.streak} días</span><span class="tag">mejor: ${h.bestStreak}</span><span class="tag">${h.goal||""}</span></div>`;
+    row.appendChild(check); row.appendChild(body);
+    row.onclick = ()=>openHabitDetail(h);
+    card.appendChild(row);
+  });
+  save();
+}
+function toggleHabit(h){
+  const t = todayISO();
+  if(h.history[t]) delete h.history[t];
+  else { h.history[t] = true; addXP(DB.xpTable.habit,"Hábito: "+h.name); }
+  recomputeHabitStreak(h);
+  save(); navigate(currentView);
+}
+function openHabitDetail(h){
+  recomputeHabitStreak(h);
+  const cells = [];
+  for(let i=27;i>=0;i--){ const d = addDaysISO(todayISO(),-i); cells.push(`<div class="heat-cell ${h.history[d]?'on':''}" title="${d}"></div>`); }
+  const body = `
+    <div class="flex-between"><h4 style="font-family:var(--font-display);font-size:16px">${h.icon} ${h.name}</h4><span class="tag">${h.frequency}</span></div>
+    <div class="stat-grid mt-14">
+      ${statTile(h.streak,"Racha actual")}
+      ${statTile(h.bestStreak,"Mejor racha")}
+      ${statTile(monthlyHabitPct(h)+"%","Este mes")}
+    </div>
+    <div class="section-label" style="margin-left:0">ÚLTIMOS 28 DÍAS</div>
+    <div class="heatmap">${cells.join("")}</div>
+    <button class="btn btn-danger btn-block mt-14" id="f_del">Eliminar hábito</button>
+  `;
+  openModal("Detalle del hábito", body, ()=>{
+    document.getElementById("f_del").onclick = ()=>{
+      DB.habits = DB.habits.filter(x=>x.id!==h.id); save(); closeModal(); navigate(currentView); toast("Hábito eliminado","🗑️");
+    };
+  });
+}
+function monthlyHabitPct(h){
+  const ym = todayISO().slice(0,7);
+  const daysInMonth = new Date(new Date().getFullYear(), new Date().getMonth()+1, 0).getDate();
+  const doneDays = Object.keys(h.history).filter(d=>d.startsWith(ym)).length;
+  return clamp(Math.round(doneDays/daysInMonth*100),0,100);
+}
+function openHabitEditor(){
+  const h = {id:uid(), name:"", icon:"🔥", frequency:"diaria", days:[0,1,2,3,4,5,6], goal:"", history:{}, streak:0, bestStreak:0};
+  const body = `
+    <div class="field"><label>Nombre</label><input id="f_name" placeholder="Ej. Meditar"></div>
+    <div class="field"><label>Ícono (emoji)</label><input id="f_icon" value="🔥"></div>
+    <div class="field"><label>Objetivo</label><input id="f_goal" placeholder="Ej. 10 minutos"></div>
+    <button class="btn btn-primary btn-block" id="f_save">Crear hábito</button>
+  `;
+  openModal("Nuevo hábito", body, ()=>{
+    document.getElementById("f_save").onclick = ()=>{
+      h.name = document.getElementById("f_name").value.trim() || "Nuevo hábito";
+      h.icon = document.getElementById("f_icon").value.trim() || "🔥";
+      h.goal = document.getElementById("f_goal").value.trim();
+      DB.habits.push(h); save(); closeModal(); navigate("habits"); toast("Hábito creado","🔥");
+    };
+  });
+}
+
+/* ============================================================
+   VIEW: WORKOUTS
+   ============================================================ */
+function renderWorkouts(root){
+  root.appendChild(el("div","section-label","ESTA SEMANA"));
+  const weekSessions = DB.workouts.sessions.filter(s=>daysBetween(s.date,todayISO())<7 && daysBetween(s.date,todayISO())>=0);
+  const grid = el("div","stat-grid");
+  grid.innerHTML = statTile(weekSessions.length,"Sesiones") + statTile(totalVolume(weekSessions)+" kg","Volumen") + statTile(DB.workouts.routines.length,"Rutinas");
+  root.appendChild(grid);
+
+  root.appendChild(el("div","section-label","RUTINAS"));
+  const rCard = el("div","card card-tight");
+  if(!DB.workouts.routines.length) rCard.appendChild(emptyState("🏋️","Crea tu primera rutina."));
+  DB.workouts.routines.forEach(r=>{
+    const row = el("div","row");
+    row.innerHTML = `<div class="row-emoji">🏋️</div><div class="row-body"><div class="row-title">${r.name}</div><div class="row-sub">${r.exercises.length} ejercicios</div></div>`;
+    row.onclick = ()=>logWorkoutFromRoutine(r);
+    rCard.appendChild(row);
+  });
+  root.appendChild(rCard);
+
+  root.appendChild(el("div","section-label","HISTORIAL"));
+  const hCard = el("div","card card-tight");
+  if(!DB.workouts.sessions.length) hCard.appendChild(emptyState("📅","Sin entrenamientos registrados."));
+  DB.workouts.sessions.slice().reverse().slice(0,8).forEach(s=>{
+    const vol = totalVolume([s]);
+    const row = el("div","row");
+    row.innerHTML = `<div class="row-emoji">💪</div><div class="row-body"><div class="row-title">${s.routineName||"Entrenamiento"}</div><div class="row-sub">${fmtDateShort(s.date)} · ${vol} kg volumen</div></div>`;
+    hCard.appendChild(row);
+  });
+  root.appendChild(hCard);
+
+  root.appendChild(el("div","section-label","PROGRESIÓN — PRESS BANCA"));
+  const chartCard = el("div","card");
+  const hist = exerciseHistory("Press banca");
+  if(!hist.length) chartCard.appendChild(emptyState("📈","Registra entrenamientos para ver tu progresión."));
+  else {
+    const max = Math.max(...hist.map(h=>h.weight),1);
+    const bc = el("div","bar-chart");
+    hist.slice(-6).forEach((h,i,arr)=>{
+      const bar = el("div","bar-col");
+      bar.innerHTML = `<div class="bar ${i===arr.length-1?'today':''}" style="height:${clamp(h.weight/max*100,8,100)}%"></div><div class="lbl">${h.weight}kg</div>`;
+      bc.appendChild(bar);
+    });
+    chartCard.appendChild(bc);
+  }
+  root.appendChild(chartCard);
+}
+function totalVolume(sessions){
+  let v=0; sessions.forEach(s=> s.exercises.forEach(e=> e.sets.forEach(st=> v += (st.reps||0)*(st.weight||0))));
+  return v.toLocaleString("es-CO");
+}
+function exerciseHistory(name){
+  const out = [];
+  DB.workouts.sessions.forEach(s=>{
+    const ex = s.exercises.find(e=>e.name===name);
+    if(ex){ const maxW = Math.max(...ex.sets.map(st=>st.weight||0)); out.push({date:s.date, weight:maxW}); }
+  });
+  return out.sort((a,b)=>a.date.localeCompare(b.date));
+}
+function logWorkoutFromRoutine(r){
+  const s = {id:uid(), date:todayISO(), routineName:r.name, exercises: r.exercises.map(e=>({name:e.name, sets:e.sets.map(st=>({reps:st.reps,weight:st.weight}))}))};
+  DB.workouts.sessions.push(s); addXP(DB.xpTable.workout,"Entrenamiento: "+r.name); save(); navigate(currentView);
+}
+function openWorkoutQuickCreate(){
+  const body = `
+    <div class="field"><label>Nombre del entrenamiento</label><input id="f_name" placeholder="Ej. Pierna"></div>
+    <div class="field"><label>Ejercicio</label><input id="f_ex" placeholder="Ej. Sentadilla"></div>
+    <div class="field-row">
+      <div class="field"><label>Peso (kg)</label><input id="f_w" type="number" value="20"></div>
+      <div class="field"><label>Repeticiones</label><input id="f_r" type="number" value="10"></div>
+    </div>
+    <button class="btn btn-primary btn-block" id="f_save">Registrar entrenamiento</button>
+  `;
+  openModal("Nuevo entrenamiento", body, ()=>{
+    document.getElementById("f_save").onclick = ()=>{
+      const name = document.getElementById("f_name").value.trim() || "Entrenamiento";
+      const ex = document.getElementById("f_ex").value.trim() || "Ejercicio";
+      const w = parseFloat(document.getElementById("f_w").value)||0;
+      const r = parseInt(document.getElementById("f_r").value)||0;
+      DB.workouts.sessions.push({id:uid(), date:todayISO(), routineName:name, exercises:[{name:ex, sets:[{reps:r,weight:w}]}]});
+      addXP(DB.xpTable.workout,"Entrenamiento: "+name);
+      save(); closeModal(); navigate("workouts");
+    };
+  });
+}
+
+/* ============================================================
+   VIEW: FINANCE
+   ============================================================ */
+function renderFinance(root){
+  const fin = financeSummary();
+  const hero = el("div","hero-progress");
+  hero.innerHTML = `<div class="hero-label">Saldo total</div><div class="hero-pct" style="font-size:32px">${fmtMoney(fin.balance)}</div>
+    <div class="flex-between mt-14" style="font-size:12.5px;opacity:.9">
+      <span>Ingresos: ${fmtMoney(fin.income)}</span><span>Gastos: ${fmtMoney(fin.expense)}</span>
+    </div>`;
+  root.appendChild(hero);
+
+  root.appendChild(el("div","section-label","CUENTAS"));
+  const accCard = el("div","card card-tight");
+  DB.finance.accounts.forEach(a=>{
+    const row = el("div","row");
+    row.innerHTML = `<div class="row-emoji">🏦</div><div class="row-body"><div class="row-title">${a.name}</div></div><strong style="font-family:var(--font-display)">${fmtMoney(a.balance)}</strong>`;
+    accCard.appendChild(row);
+  });
+  root.appendChild(accCard);
+
+  root.appendChild(el("div","section-label","GASTOS POR CATEGORÍA (mes)"));
+  const catCard = el("div","card");
+  const byCat = {};
+  const ym = todayISO().slice(0,7);
+  DB.finance.transactions.filter(t=>t.type==="expense" && t.date.startsWith(ym)).forEach(t=> byCat[t.category] = (byCat[t.category]||0)+t.amount);
+  const cats = Object.entries(byCat).sort((a,b)=>b[1]-a[1]);
+  if(!cats.length) catCard.appendChild(emptyState("📊","Sin gastos este mes."));
+  else {
+    const max = Math.max(...cats.map(c=>c[1]));
+    cats.forEach(([cat,amt])=>{
+      const budget = DB.finance.budgets.find(b=>b.category===cat);
+      const wrap = el("div","mt-8");
+      wrap.innerHTML = `<div class="flex-between" style="font-size:12.5px"><span>${cat}</span><span class="muted">${fmtMoney(amt)}${budget?' / '+fmtMoney(budget.limit):''}</span></div>
+        <div class="xp-track" style="margin-top:5px"><div class="xp-fill" style="width:${clamp(amt/max*100,3,100)}%;${budget && amt>budget.limit?'background:var(--danger)':''}"></div></div>`;
+      catCard.appendChild(wrap);
+    });
+  }
+  root.appendChild(catCard);
+
+  root.appendChild(el("div","section-label","MOVIMIENTOS RECIENTES"));
+  const txCard = el("div","card card-tight");
+  DB.finance.transactions.slice().reverse().slice(0,10).forEach(t=>{
+    const row = el("div","row");
+    const sign = t.type==="income" ? "+" : "−";
+    const color = t.type==="income" ? "var(--success)" : "var(--danger)";
+    row.innerHTML = `<div class="row-emoji">${t.type==='income'?'💵':'💸'}</div><div class="row-body"><div class="row-title">${t.note||t.category}</div><div class="row-sub">${fmtDateShort(t.date)} · ${t.category}</div></div><strong style="color:${color}">${sign}${fmtMoney(t.amount)}</strong>`;
+    txCard.appendChild(row);
+  });
+  if(!DB.finance.transactions.length) txCard.appendChild(emptyState("💳","Sin movimientos aún."));
+  root.appendChild(txCard);
+}
+function openTransactionEditor(type){
+  const isIncome = type==="income";
+  const catOptions = isIncome ? ["Salario","Freelance","Inversión","Otro"] : ["Alimentación","Transporte","Vivienda","Servicios","Entretenimiento","Salud","Educación","Compras","Suscripciones","Otros"];
+  const body = `
+    <div class="field"><label>Monto</label><input id="f_amt" type="number" placeholder="0"></div>
+    <div class="field"><label>Cuenta</label><select id="f_acc">${DB.finance.accounts.map(a=>`<option value="${a.id}">${a.name}</option>`).join("")}</select></div>
+    <div class="field"><label>Categoría</label><select id="f_cat">${catOptions.map(c=>`<option>${c}</option>`).join("")}</select></div>
+    <div class="field"><label>Nota</label><input id="f_note" placeholder="Opcional"></div>
+    <button class="btn btn-primary btn-block" id="f_save">Guardar ${isIncome?"ingreso":"gasto"}</button>
+  `;
+  openModal(isIncome?"Nuevo ingreso":"Nuevo gasto", body, ()=>{
+    document.getElementById("f_save").onclick = ()=>{
+      const amt = parseFloat(document.getElementById("f_amt").value)||0;
+      const accId = document.getElementById("f_acc").value;
+      const cat = document.getElementById("f_cat").value;
+      const note = document.getElementById("f_note").value.trim();
+      DB.finance.transactions.push({id:uid(), type, amount:amt, accountId:accId, category:cat, date:todayISO(), note});
+      const acc = DB.finance.accounts.find(a=>a.id===accId);
+      if(acc) acc.balance += isIncome ? amt : -amt;
+      save(); checkAchievements(); closeModal(); navigate(currentView==='finance'?'finance':'home');
+      toast((isIncome?"Ingreso":"Gasto")+" registrado", isIncome?"💵":"💸");
+    };
+  });
+}
+
+/* ============================================================
+   VIEW: GOALS
+   ============================================================ */
+function renderGoals(root){
+  const card = el("div","card card-tight");
+  if(!DB.goals.length) card.appendChild(emptyState("🎯","Aún no tienes metas."));
+  DB.goals.forEach(g=>{
+    const pct = clamp(Math.round(g.currentValue/g.targetValue*100),0,100);
+    const days = g.deadline ? daysBetween(todayISO(),g.deadline) : null;
+    const row = el("div","row");
+    row.style.flexDirection = "column"; row.style.alignItems = "stretch";
+    row.innerHTML = `
+      <div class="flex-between"><div class="row-title">${g.icon||"🎯"} ${g.name}</div><span class="tag">${pct}%</span></div>
+      <div class="xp-track mt-8"><div class="xp-fill" style="width:${pct}%"></div></div>
+      <div class="row-sub mt-8">${days!==null? (days>=0?('Faltan '+days+' días'):'Vencida') : ''}</div>
+    `;
+    row.onclick = ()=>openGoalDetail(g);
+    card.appendChild(row);
+  });
+  root.appendChild(card);
+}
+function openGoalDetail(g){
+  const linkedTasks = DB.tasks.filter(t=>g.linkedTasks.includes(t.id));
+  const linkedHabits = DB.habits.filter(h=>g.linkedHabits.includes(h.id));
+  const linkedNotes = DB.notes.filter(n=>n.linkedType==="goal" && n.linkedId===g.id);
+  const pct = clamp(Math.round(g.currentValue/g.targetValue*100),0,100);
+  const body = `
+    <h4 style="font-family:var(--font-display);font-size:17px">${g.icon||"🎯"} ${g.name}</h4>
+    <p class="muted mt-8" style="font-size:13px">${g.desc||""}</p>
+    <div class="xp-track mt-14"><div class="xp-fill" style="width:${pct}%"></div></div>
+    <div class="flex-between mt-8" style="font-size:12.5px"><span>${pct}% completado</span><span>${g.deadline?('Faltan '+Math.max(0,daysBetween(todayISO(),g.deadline))+' días'):''}</span></div>
+    <div class="field mt-14"><label>Actualizar progreso</label><input id="f_val" type="number" value="${g.currentValue}"></div>
+    <div class="section-label" style="margin-left:0">CONEXIONES</div>
+    ${linkedTasks.map(t=>`<span class="link-chip">✅ ${t.title}</span>`).join("")}
+    ${linkedHabits.map(h=>`<span class="link-chip">${h.icon} ${h.name}</span>`).join("")}
+    ${linkedNotes.map(n=>`<span class="link-chip">🧠 ${n.title}</span>`).join("")}
+    ${(!linkedTasks.length && !linkedHabits.length && !linkedNotes.length) ? '<p class="muted" style="font-size:12.5px">Sin elementos conectados todavía.</p>' : ''}
+    <button class="btn btn-primary btn-block mt-14" id="f_save">Guardar progreso</button>
+    <button class="btn btn-danger btn-block mt-8" id="f_del">Eliminar meta</button>
+  `;
+  openModal("Meta", body, ()=>{
+    document.getElementById("f_save").onclick = ()=>{
+      const newVal = parseFloat(document.getElementById("f_val").value)||0;
+      const wasComplete = g.currentValue>=g.targetValue;
+      g.currentValue = newVal;
+      if(!wasComplete && g.currentValue>=g.targetValue){ addXP(DB.xpTable.goal,"Meta completada: "+g.name); }
+      save(); closeModal(); navigate("goals"); toast("Progreso actualizado","🎯");
+    };
+    document.getElementById("f_del").onclick = ()=>{
+      DB.goals = DB.goals.filter(x=>x.id!==g.id); save(); closeModal(); navigate("goals"); toast("Meta eliminada","🗑️");
+    };
+  });
+}
+function openGoalEditor(){
+  const g = {id:uid(), name:"", icon:"🎯", desc:"", deadline:addDaysISO(todayISO(),30), targetValue:100, currentValue:0, linkedTasks:[], linkedHabits:[]};
+  const body = `
+    <div class="field"><label>Nombre</label><input id="f_name" placeholder="Ej. Comprar carro"></div>
+    <div class="field"><label>Ícono (emoji)</label><input id="f_icon" value="🎯"></div>
+    <div class="field-row">
+      <div class="field"><label>Valor objetivo</label><input id="f_target" type="number" value="100"></div>
+      <div class="field"><label>Fecha límite</label><input id="f_date" type="date" value="${g.deadline}"></div>
+    </div>
+    <button class="btn btn-primary btn-block" id="f_save">Crear meta</button>
+  `;
+  openModal("Nueva meta", body, ()=>{
+    document.getElementById("f_save").onclick = ()=>{
+      g.name = document.getElementById("f_name").value.trim() || "Nueva meta";
+      g.icon = document.getElementById("f_icon").value.trim() || "🎯";
+      g.targetValue = parseFloat(document.getElementById("f_target").value)||100;
+      g.deadline = document.getElementById("f_date").value;
+      DB.goals.push(g); save(); closeModal(); navigate("goals"); toast("Meta creada","🎯");
+    };
+  });
+}
+
+/* ============================================================
+   VIEW: STUDY
+   ============================================================ */
+function renderStudy(root){
+  root.appendChild(el("div","section-label","MATERIAS"));
+  const sCard = el("div","card card-tight");
+  if(!DB.study.subjects.length) sCard.appendChild(emptyState("📚","Agrega tu primera materia."));
+  DB.study.subjects.forEach(s=>{
+    const minutes = DB.study.sessions.filter(x=>x.subjectId===s.id).reduce((a,x)=>a+x.minutes,0);
+    const weekMin = DB.study.sessions.filter(x=>x.subjectId===s.id && daysBetween(x.date,todayISO())<7 && daysBetween(x.date,todayISO())>=0).reduce((a,x)=>a+x.minutes,0);
+    const row = el("div","row");
+    row.innerHTML = `<div class="row-emoji">📘</div><div class="row-body"><div class="row-title">${s.name}</div><div class="row-sub">${s.topics||0} temas · ${(weekMin/60).toFixed(1)}h esta semana</div></div>`;
+    sCard.appendChild(row);
+  });
+  root.appendChild(sCard);
+
+  root.appendChild(el("div","section-label","ESTADÍSTICAS"));
+  const weekMinTotal = DB.study.sessions.filter(x=>daysBetween(x.date,todayISO())<7 && daysBetween(x.date,todayISO())>=0).reduce((a,x)=>a+x.minutes,0);
+  const monthMinTotal = DB.study.sessions.filter(x=>x.date.startsWith(todayISO().slice(0,7))).reduce((a,x)=>a+x.minutes,0);
+  const grid = el("div","stat-grid");
+  grid.innerHTML = statTile((weekMinTotal/60).toFixed(1)+"h","Esta semana")+statTile((monthMinTotal/60).toFixed(1)+"h","Este mes")+statTile(DB.study.sessions.length,"Sesiones");
+  root.appendChild(grid);
+
+  root.appendChild(el("div","section-label","SESIONES RECIENTES"));
+  const hCard = el("div","card card-tight");
+  DB.study.sessions.slice().reverse().slice(0,8).forEach(x=>{
+    const subj = DB.study.subjects.find(s=>s.id===x.subjectId);
+    const row = el("div","row");
+    row.innerHTML = `<div class="row-emoji">⏱️</div><div class="row-body"><div class="row-title">${subj?subj.name:"Estudio"}</div><div class="row-sub">${fmtDateShort(x.date)} · ${x.minutes} min</div></div>`;
+    hCard.appendChild(row);
+  });
+  if(!DB.study.sessions.length) hCard.appendChild(emptyState("📖","Sin sesiones registradas."));
+  root.appendChild(hCard);
+}
+function openStudyQuickCreate(){
+  const options = DB.study.subjects.map(s=>`<option value="${s.id}">${s.name}</option>`).join("") + `<option value="__new">+ Nueva materia</option>`;
+  const body = `
+    <div class="field"><label>Materia</label><select id="f_subj">${options||'<option value="__new">+ Nueva materia</option>'}</select></div>
+    <div class="field" id="f_newwrap"><label>Nombre de la materia</label><input id="f_newname" placeholder="Ej. Física I"></div>
+    <div class="field"><label>Minutos estudiados</label><input id="f_min" type="number" value="30"></div>
+    <button class="btn btn-primary btn-block" id="f_save">Registrar sesión</button>
+  `;
+  openModal("Nueva sesión de estudio", body, ()=>{
+    document.getElementById("f_save").onclick = ()=>{
+      let subjId = document.getElementById("f_subj").value;
+      if(subjId==="__new" || !DB.study.subjects.length){
+        const name = document.getElementById("f_newname").value.trim() || "Materia";
+        const ns = {id:uid(), name, topics:0, color:"#6E1E2B"};
+        DB.study.subjects.push(ns); subjId = ns.id;
+      }
+      const minutes = parseInt(document.getElementById("f_min").value)||0;
+      DB.study.sessions.push({id:uid(), subjectId:subjId, date:todayISO(), minutes});
+      if(minutes>=60) addXP(Math.round(DB.xpTable.studyHour*(minutes/60)),"Sesión de estudio");
+      save(); closeModal(); navigate("study");
+    };
+  });
+}
+
+/* ============================================================
+   VIEW: NOTES
+   ============================================================ */
+function renderNotes(root){
+  const card = el("div","card card-tight");
+  if(!DB.notes.length) card.appendChild(emptyState("🧠","Aún no tienes notas."));
+  DB.notes.slice().reverse().forEach(n=>{
+    const row = el("div","row");
+    row.innerHTML = `<div class="row-emoji">${n.favorite?"⭐":"🧠"}</div><div class="row-body"><div class="row-title">${n.title}</div><div class="row-sub">${(n.content||"").slice(0,60)}${n.tags && n.tags.length?(' · '+n.tags.map(t=>'#'+t).join(' ')):''}</div></div>`;
+    row.onclick = ()=>openNoteEditor(n);
+    card.appendChild(row);
+  });
+  root.appendChild(card);
+}
+function openNoteEditor(existing){
+  const n = existing || {id:uid(), title:"", content:"", tags:[], linkedType:"", linkedId:"", favorite:false, createdAt:todayISO()};
+  const linkOptions = [`<option value="">Sin conexión</option>`]
+    .concat(DB.goals.map(g=>`<option value="goal:${g.id}" ${n.linkedType==='goal'&&n.linkedId===g.id?'selected':''}>🎯 ${g.name}</option>`))
+    .concat(DB.tasks.map(t=>`<option value="task:${t.id}" ${n.linkedType==='task'&&n.linkedId===t.id?'selected':''}>✅ ${t.title}</option>`));
+  const body = `
+    <div class="field"><label>Título</label><input id="f_title" value="${escAttr(n.title)}" placeholder="Título de la nota"></div>
+    <div class="field"><label>Contenido</label><textarea id="f_content" style="min-height:110px">${n.content||""}</textarea></div>
+    <div class="field"><label>Etiquetas (separadas por coma)</label><input id="f_tags" value="${(n.tags||[]).join(", ")}"></div>
+    <div class="field"><label>Conectar con</label><select id="f_link">${linkOptions.join("")}</select></div>
+    <button class="btn btn-primary btn-block" id="f_save">Guardar nota</button>
+    ${existing?'<button class="btn btn-danger btn-block mt-8" id="f_del">Eliminar nota</button>':''}
+  `;
+  openModal("Nota", body, ()=>{
+    document.getElementById("f_save").onclick = ()=>{
+      n.title = document.getElementById("f_title").value.trim() || "Nota sin título";
+      n.content = document.getElementById("f_content").value;
+      n.tags = document.getElementById("f_tags").value.split(",").map(s=>s.trim()).filter(Boolean);
+      const link = document.getElementById("f_link").value;
+      if(link){ const [ty,id] = link.split(":"); n.linkedType=ty; n.linkedId=id; } else { n.linkedType=""; n.linkedId=""; }
+      if(!existing) DB.notes.push(n);
+      save(); closeModal(); navigate("notes"); toast("Nota guardada","🧠");
+    };
+    if(existing){
+      document.getElementById("f_del").onclick = ()=>{
+        DB.notes = DB.notes.filter(x=>x.id!==n.id); save(); closeModal(); navigate("notes"); toast("Nota eliminada","🗑️");
+      };
+    }
+  });
+}
+
+/* ============================================================
+   VIEW: POMODORO
+   ============================================================ */
+let pomoState = { running:false, remaining:25*60, total:25*60, activity:"Trabajo", timer:null };
+function renderPomodoro(root){
+  const card = el("div","card");
+  card.style.textAlign = "center";
+  card.innerHTML = `
+    <div class="segmented" id="pomoLen">
+      <button data-m="25" class="${pomoState.total===25*60?'active':''}">25 min</button>
+      <button data-m="50" class="${pomoState.total===50*60?'active':''}">50 min</button>
+      <button data-m="90" class="${pomoState.total===90*60?'active':''}">90 min</button>
+    </div>
+    <div style="font-family:var(--font-display);font-size:56px;font-weight:700;margin:20px 0;color:var(--vino-500)" id="pomoClock">${fmtClock(pomoState.remaining)}</div>
+    <div class="pill-select" id="pomoAct" style="justify-content:center">
+      ${["Trabajo","Estudio","Proyecto","Lectura","Otra"].map(a=>`<div class="pill-opt ${pomoState.activity===a?'active':''}" data-v="${a}">${a}</div>`).join("")}
+    </div>
+    <div style="display:flex;gap:10px;margin-top:20px">
+      <button class="btn btn-primary btn-block" id="pomoStart">${pomoState.running?"Pausar":"Iniciar"}</button>
+      <button class="btn btn-secondary btn-block" id="pomoReset">Reiniciar</button>
+    </div>
+  `;
+  root.appendChild(card);
+
+  card.querySelector("#pomoLen").querySelectorAll("button").forEach(b=>b.onclick=()=>{
+    if(pomoState.running) return;
+    pomoState.total = parseInt(b.dataset.m)*60; pomoState.remaining = pomoState.total; navigate("pomodoro");
+  });
+  card.querySelector("#pomoAct").querySelectorAll(".pill-opt").forEach(p=>p.onclick=()=>{
+    pomoState.activity = p.dataset.v; navigate("pomodoro");
+  });
+  card.querySelector("#pomoStart").onclick = ()=>{
+    pomoState.running = !pomoState.running;
+    if(pomoState.running) startPomoTimer(); else clearInterval(pomoState.timer);
+    navigate("pomodoro");
+  };
+  card.querySelector("#pomoReset").onclick = ()=>{
+    clearInterval(pomoState.timer); pomoState.running=false; pomoState.remaining = pomoState.total; navigate("pomodoro");
+  };
+
+  root.appendChild(el("div","section-label","ENFOQUE"));
+  const today = DB.pomodoroLog.filter(p=>p.date===todayISO()).reduce((a,x)=>a+x.minutes,0);
+  const week = DB.pomodoroLog.filter(p=>daysBetween(p.date,todayISO())<7 && daysBetween(p.date,todayISO())>=0).reduce((a,x)=>a+x.minutes,0);
+  const month = DB.pomodoroLog.filter(p=>p.date.startsWith(todayISO().slice(0,7))).reduce((a,x)=>a+x.minutes,0);
+  const grid = el("div","stat-grid");
+  grid.innerHTML = statTile((today/60).toFixed(1)+"h","Hoy")+statTile((week/60).toFixed(1)+"h","Semana")+statTile((month/60).toFixed(1)+"h","Mes");
+  root.appendChild(grid);
+}
+function fmtClock(sec){ const m=Math.floor(sec/60), s=sec%60; return String(m).padStart(2,"0")+":"+String(s).padStart(2,"0"); }
+function startPomoTimer(){
+  clearInterval(pomoState.timer);
+  pomoState.timer = setInterval(()=>{
+    pomoState.remaining--;
+    const clockEl = document.getElementById("pomoClock");
+    if(clockEl) clockEl.textContent = fmtClock(pomoState.remaining);
+    if(pomoState.remaining<=0){
+      clearInterval(pomoState.timer); pomoState.running=false;
+      const minutes = Math.round(pomoState.total/60);
+      DB.pomodoroLog.push({id:uid(), date:todayISO(), minutes, activityType:pomoState.activity});
+      addXP(DB.xpTable.pomodoro,"Sesión de enfoque");
+      pomoState.remaining = pomoState.total;
+      save(); if(currentView==="pomodoro") navigate("pomodoro");
+      toast("Sesión de enfoque completada","⏱️");
+    }
+  },1000);
+}
+
+/* ============================================================
+   VIEW: CALENDAR
+   ============================================================ */
+let calMonth = new Date().getMonth(), calYear = new Date().getFullYear();
+function renderCalendar(root){
+  const nav = el("div","flex-between");
+  nav.innerHTML = `<button class="icon-btn">←</button><h3 style="font-family:var(--font-display)">${MONTHS[calMonth]} ${calYear}</h3><button class="icon-btn">→</button>`;
+  nav.children[0].onclick = ()=>{ calMonth--; if(calMonth<0){calMonth=11;calYear--;} navigate("calendar"); };
+  nav.children[2].onclick = ()=>{ calMonth++; if(calMonth>11){calMonth=0;calYear++;} navigate("calendar"); };
+  root.appendChild(nav);
+
+  const grid = el("div","cal-grid mt-14");
+  DOW.forEach(d=> grid.appendChild(el("div","cal-dow",d)));
+  const first = new Date(calYear,calMonth,1);
+  const startOffset = first.getDay();
+  const daysInMonth = new Date(calYear,calMonth+1,0).getDate();
+  const itemsByDay = calendarItemsMap();
+  for(let i=0;i<startOffset;i++) grid.appendChild(el("div","cal-day mut",""));
+  for(let d=1; d<=daysInMonth; d++){
+    const iso = calYear+"-"+String(calMonth+1).padStart(2,"0")+"-"+String(d).padStart(2,"0");
+    const isToday = iso===todayISO();
+    const count = (itemsByDay[iso]||[]).length;
+    const cell = el("div","cal-day"+(isToday?" today":""));
+    cell.innerHTML = `${d}${count?'<div class="dots">'+Array(Math.min(count,3)).fill('<div class="dot"></div>').join("")+'</div>':''}`;
+    cell.onclick = ()=>openDayAgenda(iso, itemsByDay[iso]||[]);
+    grid.appendChild(cell);
+  }
+  root.appendChild(grid);
+
+  root.appendChild(el("div","section-label","HOY"));
+  const todayCard = el("div","card card-tight");
+  const todayItems = itemsByDay[todayISO()]||[];
+  if(!todayItems.length) todayCard.appendChild(emptyState("🗓️","Nada agendado para hoy."));
+  todayItems.forEach(i=> todayCard.appendChild(rowGeneric(i)));
+  root.appendChild(todayCard);
+}
+function calendarItemsMap(){
+  const map = {};
+  const push = (iso,item)=>{ if(!iso) return; (map[iso] = map[iso]||[]).push(item); };
+  DB.tasks.forEach(t=> push(t.date, {icon:"✅", title:t.title, sub:t.time||"Todo el día"}));
+  DB.workouts.sessions.forEach(s=> push(s.date, {icon:"🏋️", title:s.routineName||"Entrenamiento", sub:"Sesión"}));
+  DB.study.sessions.forEach(s=> push(s.date, {icon:"📚", title:"Estudio", sub:s.minutes+" min"}));
+  DB.goals.forEach(g=> push(g.deadline, {icon:g.icon||"🎯", title:"Vence: "+g.name, sub:"Meta"}));
+  return map;
+}
+function openDayAgenda(iso, items){
+  const body = items.length ? items.map(i=>`<div class="row"><div class="row-emoji">${i.icon}</div><div class="row-body"><div class="row-title">${i.title}</div><div class="row-sub">${i.sub}</div></div></div>`).join("") : '<p class="muted">Sin actividades este día.</p>';
+  openModal(fmtDateShort(iso), `<div class="card card-tight" style="border:none;box-shadow:none;padding:0">${body}</div>`, ()=>{});
+}
+
+/* ============================================================
+   VIEW: PROGRESS (Mi evolución)
+   ============================================================ */
+function renderProgress(root){
+  const lvl = levelFromXP(DB.gamification.xp);
+  const lvlCard = el("div","card level-card");
+  lvlCard.innerHTML = `
+    <div class="level-badge" style="--xp-pct:${clamp(lvl.xpIntoLevel/lvl.xpForThisLevel*100,4,100)}"><div class="level-badge-inner">${lvl.level}</div></div>
+    <div class="level-info">
+      <div class="lvl-title">Nivel ${lvl.level} · ${levelName(lvl.level)}</div>
+      <div class="lvl-xp">${DB.gamification.xp.toLocaleString("es-CO")} XP total</div>
+      <div class="xp-track"><div class="xp-fill" style="width:${clamp(lvl.xpIntoLevel/lvl.xpForThisLevel*100,2,100)}%"></div></div>
+    </div>`;
+  root.appendChild(lvlCard);
+
+  root.appendChild(el("div","section-label","ESTA SEMANA"));
+  const weekCard = el("div","card");
+  const areas = weeklyAreaChange();
+  weekCard.innerHTML = areas.map(a=>`
+    <div class="flex-between mt-8"><span style="font-size:13px">${a.label}</span><span style="font-weight:700;font-size:13px;color:${a.val>=0?'var(--success)':'var(--danger)'}">${a.val>=0?'+':''}${a.val}%</span></div>
+  `).join("");
+  root.appendChild(weekCard);
+
+  root.appendChild(el("div","section-label","LOGROS"));
+  const achievDefs = [
+    {k:"first-task", em:"⚡", nm:"1ª tarea"},
+    {k:"tasks-100", em:"⚡", nm:"100 tareas"},
+    {k:"streak7", em:"🔥", nm:"7 días racha"},
+    {k:"first-workout", em:"🏋️", nm:"1er entreno"},
+    {k:"study-10h", em:"📚", nm:"10h estudio"},
+    {k:"first-finance", em:"💰", nm:"1ª finanza"},
+  ];
+  const ag = el("div","achv-grid");
+  achievDefs.forEach(a=>{
+    const unlocked = DB.gamification.achievements.includes(a.k);
+    ag.appendChild(el("div","achv"+(unlocked?" unlocked":""), `<div class="em">${a.em}</div><div class="nm">${a.nm}</div>`));
+  });
+  root.appendChild(ag);
+
+  root.appendChild(el("div","section-label","RECOMPENSAS"));
+  const rCard = el("div","card card-tight");
+  if(!DB.gamification.rewards.length) rCard.appendChild(emptyState("🎁","Sin recompensas configuradas."));
+  DB.gamification.rewards.forEach(r=>{
+    const row = el("div","row");
+    row.innerHTML = `<div class="row-emoji">${r.unlocked?"🎁":"🔒"}</div><div class="row-body"><div class="row-title">${r.name}</div><div class="row-sub">${r.xpRequired.toLocaleString("es-CO")} XP ${r.unlocked?" · desbloqueada":""}</div></div>`;
+    rCard.appendChild(row);
+  });
+  root.appendChild(rCard);
+}
+function weeklyAreaChange(){
+  // Simplified deterministic pseudo-metric based on activity counts this week vs last week
+  function countInRange(arr, dateFn, from, to){ return arr.filter(x=>{ const d=dateFn(x); return d>=from && d<=to; }).length; }
+  const t = todayISO();
+  const thisWeekStart = addDaysISO(t,-6);
+  const lastWeekStart = addDaysISO(t,-13);
+  const lastWeekEnd = addDaysISO(t,-7);
+  function pctChange(a,b){ if(b===0) return a>0?100:0; return Math.round((a-b)/b*100); }
+  const tasksThis = countInRange(DB.tasks.filter(x=>x.status==='completada'), x=>x.completedOn||x.date, thisWeekStart, t);
+  const tasksLast = countInRange(DB.tasks.filter(x=>x.status==='completada'), x=>x.completedOn||x.date, lastWeekStart, lastWeekEnd);
+  const habitsThis = Object.values(DB.habits).reduce((s,h)=>s+Object.keys(h.history).filter(d=>d>=thisWeekStart&&d<=t).length,0);
+  const habitsLast = Object.values(DB.habits).reduce((s,h)=>s+Object.keys(h.history).filter(d=>d>=lastWeekStart&&d<=lastWeekEnd).length,0);
+  const workoutsThis = countInRange(DB.workouts.sessions, x=>x.date, thisWeekStart, t);
+  const workoutsLast = countInRange(DB.workouts.sessions, x=>x.date, lastWeekStart, lastWeekEnd);
+  const studyThis = DB.study.sessions.filter(x=>x.date>=thisWeekStart&&x.date<=t).reduce((s,x)=>s+x.minutes,0);
+  const studyLast = DB.study.sessions.filter(x=>x.date>=lastWeekStart&&x.date<=lastWeekEnd).reduce((s,x)=>s+x.minutes,0);
+  const finThis = DB.finance.transactions.filter(x=>x.type==='expense'&&x.date>=thisWeekStart&&x.date<=t).reduce((s,x)=>s+x.amount,0);
+  const finLast = DB.finance.transactions.filter(x=>x.type==='expense'&&x.date>=lastWeekStart&&x.date<=lastWeekEnd).reduce((s,x)=>s+x.amount,0);
+  return [
+    {label:"Productividad", val:pctChange(tasksThis,tasksLast)},
+    {label:"Hábitos", val:pctChange(habitsThis,habitsLast)},
+    {label:"Entrenamiento", val:pctChange(workoutsThis,workoutsLast)},
+    {label:"Estudio", val:pctChange(studyThis,studyLast)},
+    {label:"Finanzas (control de gasto)", val:-pctChange(finThis,finLast)},
+  ];
+}
+
+/* ============================================================
+   VIEW: MORE (hub) + SETTINGS + AI
+   ============================================================ */
+function renderMore(root){
+  const items = [
+    {v:"workouts", em:"🏋️", t:"Salud", s:"Entrenamientos, rutinas, récords"},
+    {v:"finance", em:"💰", t:"Finanzas", s:"Cuentas, gastos, presupuestos"},
+    {v:"study", em:"📚", t:"Estudios", s:"Materias y sesiones"},
+    {v:"notes", em:"🧠", t:"Segundo cerebro", s:"Notas y conexiones"},
+    {v:"pomodoro", em:"⏱️", t:"Pomodoro", s:"Temporizador de enfoque"},
+    {v:"calendar", em:"🗓️", t:"Calendario", s:"Vista mensual"},
+    {v:"progress", em:"🏆", t:"Mi evolución", s:"XP, nivel, logros"},
+    {v:"ai", em:"🧭", t:"Stark AI", s:"Tu asistente personal"},
+    {v:"settings", em:"⚙️", t:"Configuración", s:"Perfil, tema, datos"},
+  ];
+  const card = el("div","card card-tight");
+  items.forEach(i=>{
+    const row = el("div","row");
+    row.innerHTML = `<div class="row-emoji">${i.em}</div><div class="row-body"><div class="row-title">${i.t}</div><div class="row-sub">${i.s}</div></div><div class="row-arrow">›</div>`;
+    row.onclick = ()=>navigate(i.v);
+    card.appendChild(row);
+  });
+  root.appendChild(card);
+}
+
+function renderAI(root){
+  const card = el("div","card");
+  card.innerHTML = `
+    <div style="text-align:center;padding:10px 0">
+      <div style="font-size:34px">🧭</div>
+      <h3 style="margin-top:8px">Stark AI</h3>
+      <p class="muted mt-8" style="font-size:13px">Tu asistente personal está en construcción. La arquitectura ya está lista para conectarlo a un modelo de lenguaje.</p>
+    </div>
+  `;
+  root.appendChild(card);
+  root.appendChild(el("div","section-label","LO QUE PODRÁ HACER"));
+  const list = el("div","card card-tight");
+  ["Analizar tu productividad","Analizar tus hábitos","Analizar tus finanzas","Sugerir prioridades del día","Crear tareas por ti","Resumir tu día","Detectar malos hábitos","Ayudarte a planificar la semana"].forEach(txt=>{
+    const row = el("div","row");
+    row.innerHTML = `<div class="row-emoji">✨</div><div class="row-body"><div class="row-title" style="font-weight:500">${txt}</div></div>`;
+    list.appendChild(row);
+  });
+  root.appendChild(list);
+
+  root.appendChild(el("div","section-label","RESUMEN AUTOMÁTICO DE HOY"));
+  const prog = computeDayProgress();
+  const summaryCard = el("div","card");
+  summaryCard.innerHTML = `<p style="font-size:13.5px;line-height:1.6">
+    Hoy vas en <strong>${prog.overall}%</strong> de tu progreso diario.
+    ${prog.taskPct<50?'Tienes tareas pendientes por completar. ':''}
+    ${prog.habitPct>=80?'Tus hábitos van muy bien. ':''}
+    ${DB.workouts.sessions.some(s=>s.date===todayISO())?'Ya entrenaste hoy 💪. ':'Aún no registras entrenamiento hoy. '}
+    Sigue así.
+  </p>`;
+  root.appendChild(summaryCard);
+}
+
+function renderSettings(root){
+  const card = el("div","card");
+  card.innerHTML = `
+    <div class="field"><label>Nombre</label><input id="f_pname" value="${escAttr(DB.profile.name)}"></div>
+    <button class="btn btn-primary btn-block" id="f_psave">Guardar perfil</button>
+  `;
+  root.appendChild(card);
+  card.querySelector("#f_psave").onclick = ()=>{
+    DB.profile.name = document.getElementById("f_pname").value.trim() || "Usuario";
+    save(); toast("Perfil actualizado","👤"); navigate("home");
+  };
+
+  root.appendChild(el("div","section-label","APARIENCIA"));
+  const themeCard = el("div","card");
+  const seg = el("div","segmented");
+  seg.innerHTML = `<button data-t="light" class="${DB.profile.theme!=='dark'?'active':''}">☀️ Claro</button><button data-t="dark" class="${DB.profile.theme==='dark'?'active':''}">🌙 Oscuro</button>`;
+  seg.querySelectorAll("button").forEach(b=>b.onclick=()=>{ setTheme(b.dataset.t); navigate("settings"); });
+  themeCard.appendChild(seg);
+  root.appendChild(themeCard);
+
+  root.appendChild(el("div","section-label","DATOS"));
+  const dataCard = el("div","card");
+  dataCard.innerHTML = `<p class="muted" style="font-size:13px">Tu información se guarda únicamente en este dispositivo (localStorage). Nada se envía a internet.</p>`;
+  const btnDemo = el("button","btn btn-secondary btn-block mt-14","Eliminar datos de demostración y empezar de cero");
+  btnDemo.onclick = ()=>{
+    if(confirm("¿Eliminar todos los datos actuales y empezar desde cero?")){
+      DB = defaultData(false); save(); navigate("home"); toast("Datos reiniciados","🧹");
+    }
+  };
+  dataCard.appendChild(btnDemo);
+  const btnExport = el("button","btn btn-ghost btn-block mt-8","Exportar datos (JSON)");
+  btnExport.onclick = ()=>{
+    const blob = new Blob([JSON.stringify(DB,null,2)],{type:"application/json"});
+    const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = "stark-os-datos.json"; a.click();
+  };
+  dataCard.appendChild(btnExport);
+  root.appendChild(dataCard);
+}
+
+/* ---------- Theme ---------- */
+function setTheme(t){
+  DB.profile.theme = t; save();
+  document.documentElement.setAttribute("data-theme", t==="dark"?"dark":"light");
+  document.getElementById("btnTheme").textContent = t==="dark" ? "☀️" : "🌙";
+}
+
+/* ============================================================
+   Modal / Sheet helpers
+   ============================================================ */
+function openModal(title, bodyHtml, onMount){
+  const overlay = document.getElementById("modalOverlay");
+  const sheet = document.getElementById("modalSheet");
+  sheet.innerHTML = `<div class="sheet-handle"></div><h3>${title}</h3>${bodyHtml}`;
+  overlay.classList.add("open");
+  if(onMount) onMount();
+}
+function closeModal(){ document.getElementById("modalOverlay").classList.remove("open"); }
+
+/* ---------- Quick create ---------- */
+function handleQuickCreate(type){
+  document.getElementById("qcOverlay").classList.remove("open");
+  switch(type){
+    case "task": openTaskEditor(); break;
+    case "habit": openHabitEditor(); break;
+    case "expense": openTransactionEditor("expense"); break;
+    case "income": openTransactionEditor("income"); break;
+    case "workout": openWorkoutQuickCreate(); break;
+    case "goal": openGoalEditor(); break;
+    case "study": openStudyQuickCreate(); break;
+    case "note": openNoteEditor(); break;
+    case "pomodoro": navigate("pomodoro"); break;
+  }
+}
+
+/* ============================================================
+   Global search
+   ============================================================ */
+function runSearch(q){
+  q = q.trim().toLowerCase();
+  const results = document.getElementById("searchResults");
+  results.innerHTML = "";
+  if(!q){ return; }
+  const groups = [];
+  const tasks = DB.tasks.filter(t=>t.title.toLowerCase().includes(q));
+  if(tasks.length) groups.push({label:"Tareas", items:tasks.map(t=>({icon:"✅",title:t.title,sub:fmtDateShort(t.date), onClick:()=>{closeSearch();navigate("tasks");}}))});
+  const goals = DB.goals.filter(g=>g.name.toLowerCase().includes(q));
+  if(goals.length) groups.push({label:"Metas", items:goals.map(g=>({icon:g.icon||"🎯",title:g.name,sub:(g.currentValue/g.targetValue*100|0)+"%", onClick:()=>{closeSearch();openGoalDetail(g);}}))});
+  const notes = DB.notes.filter(n=>n.title.toLowerCase().includes(q) || (n.content||"").toLowerCase().includes(q));
+  if(notes.length) groups.push({label:"Notas", items:notes.map(n=>({icon:"🧠",title:n.title,sub:(n.content||"").slice(0,40), onClick:()=>{closeSearch();openNoteEditor(n);}}))});
+  const tx = DB.finance.transactions.filter(t=>(t.note||"").toLowerCase().includes(q) || t.category.toLowerCase().includes(q));
+  if(tx.length) groups.push({label:"Gastos e ingresos", items:tx.map(t=>({icon:t.type==='income'?"💵":"💸",title:t.note||t.category,sub:fmtDateShort(t.date)+" · "+fmtMoney(t.amount), onClick:()=>{closeSearch();navigate("finance");}}))});
+  const projects = DB.projects.filter(p=>p.name.toLowerCase().includes(q));
+  if(projects.length) groups.push({label:"Proyectos", items:projects.map(p=>({icon:"📁",title:p.name,sub:"Proyecto", onClick:()=>{closeSearch();navigate("tasks");}}))});
+
+  if(!groups.length){ results.appendChild(emptyState("🔍","Sin resultados para \""+q+"\".")); return; }
+  groups.forEach(g=>{
+    results.appendChild(el("div","section-label",g.label.toUpperCase()));
+    const card = el("div","card card-tight");
+    g.items.forEach(i=>{
+      const row = el("div","row");
+      row.innerHTML = `<div class="row-emoji">${i.icon}</div><div class="row-body"><div class="row-title">${i.title}</div><div class="row-sub">${i.sub}</div></div>`;
+      row.onclick = i.onClick;
+      card.appendChild(row);
+    });
+    results.appendChild(card);
+  });
+}
+function closeSearch(){ document.getElementById("searchOverlay").classList.remove("open"); }
+
+/* ============================================================
+   Renderers map
+   ============================================================ */
+const renderers = {
+  home: renderHome, tasks: renderTasks, habits: renderHabits, workouts: renderWorkouts,
+  finance: renderFinance, goals: renderGoals, study: renderStudy, notes: renderNotes,
+  pomodoro: renderPomodoro, calendar: renderCalendar, progress: renderProgress,
+  more: renderMore, settings: renderSettings, ai: renderAI
+};
+
+/* ============================================================
+   Init
+   ============================================================ */
+function init(){
+  load();
+  document.documentElement.setAttribute("data-theme", DB.profile.theme==="dark"?"dark":"light");
+  document.getElementById("btnTheme").textContent = DB.profile.theme==="dark" ? "☀️" : "🌙";
+
+  document.querySelectorAll(".nav-btn").forEach(b=> b.onclick = ()=> navigate(b.dataset.view));
+  document.getElementById("fabBtn").onclick = ()=> document.getElementById("qcOverlay").classList.add("open");
+  document.getElementById("qcOverlay").onclick = (e)=>{ if(e.target.id==="qcOverlay") e.currentTarget.classList.remove("open"); };
+  document.querySelectorAll(".qc-item").forEach(q=> q.onclick = ()=> handleQuickCreate(q.dataset.create));
+  document.getElementById("modalOverlay").onclick = (e)=>{ if(e.target.id==="modalOverlay") closeModal(); };
+  document.getElementById("btnTheme").onclick = ()=> setTheme(DB.profile.theme==="dark" ? "light" : "dark");
+  document.getElementById("btnSearch").onclick = ()=>{ document.getElementById("searchOverlay").classList.add("open"); document.getElementById("searchInput").focus(); };
+  document.getElementById("btnCloseSearch").onclick = closeSearch;
+  document.getElementById("searchInput").oninput = (e)=> runSearch(e.target.value);
+
+  navigate("home");
+}
+document.addEventListener("DOMContentLoaded", init);
+})();
+</script>
+</body>
+</html>
